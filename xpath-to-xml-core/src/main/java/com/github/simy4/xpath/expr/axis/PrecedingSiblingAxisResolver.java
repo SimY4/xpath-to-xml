@@ -22,10 +22,15 @@ import com.github.simy4.xpath.view.NodeView;
 
 import javax.xml.namespace.QName;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
-import java.util.NoSuchElementException;
+import java.util.List;
 
+/**
+ * Resolves {@code preceding-sibling::} and {@code preceding::} axes. These are reverse axes, so
+ * nodes come in reverse document order: position 1 is the nearest node.
+ */
 public class PrecedingSiblingAxisResolver extends AbstractAxisResolver {
 
   private static final long serialVersionUID = 1L;
@@ -40,11 +45,36 @@ public class PrecedingSiblingAxisResolver extends AbstractAxisResolver {
   @Override
   protected <N extends Node> Iterable<? extends N> traverseAxis(
       Navigator<N> navigator, NodeView<N> view) {
-    final N node = view.getNode();
+    return () -> preceding(navigator, view.getNode());
+  }
+
+  private <N extends Node> Iterator<N> preceding(Navigator<N> navigator, N node) {
     final N parent = navigator.parentOf(node);
-    return null == parent
-        ? Collections.emptyList()
-        : new PrecedingSiblingIterable<>(navigator, parent, node, sibling);
+    if (null == parent) {
+      return Collections.emptyIterator();
+    }
+    final List<N> preceding = new ArrayList<>();
+    for (N child : navigator.elementsOf(parent)) {
+      if (node.equals(child)) {
+        Collections.reverse(preceding);
+        return preceding.iterator();
+      }
+      if (sibling) {
+        preceding.add(child);
+      } else {
+        addDescendantsOrSelf(navigator, child, preceding);
+      }
+    }
+    // context node is not an element (e.g. an attribute) and has no siblings
+    return Collections.emptyIterator();
+  }
+
+  private static <N extends Node> void addDescendantsOrSelf(
+      Navigator<N> navigator, N node, List<N> nodes) {
+    nodes.add(node);
+    for (N child : navigator.elementsOf(node)) {
+      addDescendantsOrSelf(navigator, child, nodes);
+    }
   }
 
   @Override
@@ -54,78 +84,23 @@ public class PrecedingSiblingAxisResolver extends AbstractAxisResolver {
       throw new XmlBuilderException("Wildcard elements cannot be created");
     }
     final N nodeNode = node.getNode();
-    final N newElement = navigator.createElement(navigator.parentOf(nodeNode), name);
-    navigator.appendPrev(nodeNode, newElement);
-    return new NodeView<>(newElement, position);
+    final N parent = navigator.parentOf(nodeNode);
+    if (null == parent) {
+      throw new XmlBuilderException("Unable to create sibling of " + nodeNode);
+    }
+    for (N child : navigator.elementsOf(parent)) {
+      if (nodeNode.equals(child)) {
+        final N newElement = navigator.createElement(parent, name);
+        navigator.appendPrev(nodeNode, newElement);
+        return new NodeView<>(newElement, position);
+      }
+    }
+    // context node is not an element (e.g. an attribute) and has no siblings
+    throw new XmlBuilderException("Unable to create sibling of " + nodeNode);
   }
 
   @Override
   public String toString() {
     return (sibling ? "preceding-sibling::" : "preceding::") + super.toString();
-  }
-
-  static final class PrecedingSiblingIterable<T extends Node> implements Iterable<T> {
-
-    private final Navigator<T> navigator;
-    private final T parent;
-    private final T current;
-    private final boolean sibling;
-
-    PrecedingSiblingIterable(Navigator<T> navigator, T parent, T current, boolean sibling) {
-      this.navigator = navigator;
-      this.parent = parent;
-      this.current = current;
-      this.sibling = sibling;
-    }
-
-    @Override
-    public Iterator<T> iterator() {
-      final Iterator<T> preceding =
-          new Preceding<>(navigator.elementsOf(parent).iterator(), current);
-      return sibling
-          ? preceding
-          : new DescendantOrSelfAxisResolver.DescendantOrSelf<>(navigator, preceding);
-    }
-  }
-
-  static final class Preceding<T extends Node> implements Iterator<T> {
-
-    private final Iterator<? extends T> children;
-    private final T current;
-    private boolean noMoreElements;
-    private boolean hasPeeked;
-    private T next;
-
-    Preceding(Iterator<? extends T> children, T current) {
-      this.children = children;
-      this.current = current;
-    }
-
-    @Override
-    public boolean hasNext() {
-      if (!hasPeeked) {
-        if (children.hasNext()) {
-          final T next = children.next();
-          hasPeeked = true;
-          if (next.equals(current)) {
-            noMoreElements = true;
-          } else {
-            this.next = next;
-          }
-        } else {
-          noMoreElements = true;
-        }
-      }
-      return !noMoreElements;
-    }
-
-    @Override
-    public T next() {
-      if (!hasNext()) {
-        throw new NoSuchElementException("No more elements");
-      }
-      hasPeeked = false;
-      return next;
-    }
   }
 }

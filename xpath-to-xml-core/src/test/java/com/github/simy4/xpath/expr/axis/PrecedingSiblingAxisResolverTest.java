@@ -69,7 +69,7 @@ class PrecedingSiblingAxisResolverTest extends AbstractAxisResolverTest {
   }
 
   @Test
-  @DisplayName("When preceding should return all preceding sibling nodes")
+  @DisplayName("When preceding should return all preceding nodes in reverse document order")
   void shouldReturnAllPrecedingElements() {
     // given
     setUpResolvableAxis();
@@ -81,14 +81,34 @@ class PrecedingSiblingAxisResolverTest extends AbstractAxisResolverTest {
     // then
     assertThatIterable(result)
         .extracting(NodeView::getNode)
-        .containsExactly(node(name), node("node1211"), node("node1212"));
+        .containsExactly(node("node1212"), node("node1211"), node(name));
   }
 
   @Test
-  @DisplayName("When there is no parent should return empty")
-  void shouldReturnEmptyWhenThereIsNoParent() {
+  @DisplayName("When preceding-sibling should return nearest node first")
+  void shouldReturnNearestPrecedingSiblingFirst() {
     // given
-    doReturn(null).when(navigator).parentOf(parentNode.getNode());
+    doReturn(parentParent).when(navigator).parentOf(parentNode.getNode());
+    doReturn(asList(node("a1"), node("a2"), parentNode.getNode(), node("a3")))
+        .when(navigator)
+        .elementsOf(parentParent);
+    axisResolver = new PrecedingSiblingAxisResolver(new QName("*", "*"), true);
+
+    // when
+    var result = axisResolver.resolveAxis(navigator, parentNode, false);
+
+    // then
+    assertThatIterable(result)
+        .extracting(NodeView::getNode, NodeView::getPosition)
+        .containsExactly(tuple(node("a2"), 1), tuple(node("a1"), 2));
+  }
+
+  @Test
+  @DisplayName("When context is not an element should return empty")
+  void shouldReturnEmptyWhenContextIsNotAnElement() {
+    // given
+    doReturn(parentParent).when(navigator).parentOf(parentNode.getNode());
+    doReturn(asList(node("a1"), node("a2"))).when(navigator).elementsOf(parentParent);
     axisResolver = new PrecedingSiblingAxisResolver(new QName("*", "*"), true);
 
     // when
@@ -99,17 +119,26 @@ class PrecedingSiblingAxisResolverTest extends AbstractAxisResolverTest {
   }
 
   @Test
-  @DisplayName("When following and there is no parent should return empty")
-  void shouldReturnEmptyWhenFollowingAndThereIsNoParent() {
+  @DisplayName("When context is not an element should throw on create")
+  void shouldThrowOnCreateWhenContextIsNotAnElement() {
     // given
-    doReturn(null).when(navigator).parentOf(parentNode.getNode());
-    axisResolver = new PrecedingSiblingAxisResolver(new QName("*", "*"), false);
+    doReturn(parentParent).when(navigator).parentOf(parentNode.getNode());
+    doReturn(asList(node("a1"), node("a2"))).when(navigator).elementsOf(parentParent);
 
     // when
-    IterableNodeView<TestNode> result = axisResolver.resolveAxis(navigator, parentNode, false);
+    assertThatThrownBy(() -> axisResolver.createAxisNode(navigator, parentNode, 1))
+        .isInstanceOf(XmlBuilderException.class);
+  }
 
-    // then
-    assertThatIterable(result).isEmpty();
+  @Test
+  @DisplayName("When there is no parent should throw on create")
+  void shouldThrowOnCreateWhenThereIsNoParent() {
+    // given
+    doReturn(null).when(navigator).parentOf(parentNode.getNode());
+
+    // when
+    assertThatThrownBy(() -> axisResolver.createAxisNode(navigator, parentNode, 1))
+        .isInstanceOf(XmlBuilderException.class);
   }
 
   @Test
@@ -171,6 +200,7 @@ class PrecedingSiblingAxisResolverTest extends AbstractAxisResolverTest {
   void shouldThrowOnAppendNode() {
     // given
     when(navigator.parentOf(parentNode.getNode())).thenReturn(parentParent);
+    doReturn(asList(node("node11"), parentNode.getNode())).when(navigator).elementsOf(parentParent);
     doThrow(XmlBuilderException.class)
         .when(navigator)
         .appendPrev(any(TestNode.class), any(TestNode.class));
@@ -189,6 +219,7 @@ class PrecedingSiblingAxisResolverTest extends AbstractAxisResolverTest {
   void shouldPropagateIfFailedToCreateElement() {
     // given
     when(navigator.parentOf(parentNode.getNode())).thenReturn(parentParent);
+    doReturn(asList(node("node11"), parentNode.getNode())).when(navigator).elementsOf(parentParent);
     when(navigator.createElement(any(TestNode.class), any(QName.class)))
         .thenThrow(XmlBuilderException.class);
 

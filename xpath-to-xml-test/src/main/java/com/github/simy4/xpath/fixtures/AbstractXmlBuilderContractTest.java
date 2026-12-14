@@ -335,6 +335,29 @@ public abstract class AbstractXmlBuilderContractTest<D> {
   }
 
   @Test
+  void shouldCountPrecedingSiblingsFromNearest() throws XPathExpressionException {
+    var built =
+        new XmlBuilder()
+            .remove("/r/c/preceding-sibling::a[1]")
+            .build(parse("<r><a id=\"1\"/><a id=\"2\"/><c/></r>"));
+
+    assertXml(built).isEqualTo(canonical("<r><a id=\"1\"/><c/></r>"));
+  }
+
+  @Test
+  void shouldNotFindSiblingsOfAttribute() throws XPathExpressionException {
+    var xml = "<r id=\"1\"><a/><b/></r>";
+
+    var built =
+        new XmlBuilder()
+            .remove("/r/@id/preceding-sibling::*")
+            .remove("/r/@id/following-sibling::*")
+            .build(parse(xml));
+
+    assertXml(built).isEqualTo(canonical(xml));
+  }
+
+  @Test
   void shouldNotMatchNamespaceDeclarationsAsAttributes() throws XPathExpressionException {
     var xml = "<root a=\"1\" xmlns:my=\"" + MY_NS + "\"><child/></root>";
 
