@@ -24,14 +24,22 @@ import com.github.simy4.xpath.spi.NavigatorSpi;
 import jakarta.json.JsonValue;
 import jakarta.json.spi.JsonProvider;
 
-/** Javax JSON model navigator extension SPI. */
+/**
+ * Jakarta JSON model navigator extension SPI.
+ *
+ * <p>Jakarta JSON API and its implementation are optional at runtime. This SPI is loaded together
+ * with every other one, so it must not fail when they are missing: it handles no values without the
+ * API and looks the JSON provider up on first use.
+ */
 public class JakartaJsonNavigatorSpi implements NavigatorSpi {
 
-  private final JsonProvider jsonProvider = JsonProvider.provider();
+  private static final boolean JSON_API_PRESENT = isJsonApiPresent();
+
+  private volatile JsonProvider jsonProvider;
 
   @Override
   public boolean canHandle(Object o) {
-    return o instanceof JsonValue;
+    return JSON_API_PRESENT && o instanceof JsonValue;
   }
 
   @Override
@@ -41,10 +49,35 @@ public class JakartaJsonNavigatorSpi implements NavigatorSpi {
       throw new IllegalArgumentException("JSON model is not supported");
     }
     final JakartaJsonNode root = JakartaJsonNode.root((JsonValue) json);
+    final JsonProvider jsonProvider = jsonProvider();
     final Navigator<JakartaJsonNode> navigator = new JakartaJsonNavigator(jsonProvider, root);
     for (Effect effect : effects) {
       effect.perform(navigator, root);
     }
     return (T) root.toJson(jsonProvider);
+  }
+
+  private JsonProvider jsonProvider() {
+    JsonProvider provider = jsonProvider;
+    if (null == provider) {
+      synchronized (this) {
+        provider = jsonProvider;
+        if (null == provider) {
+          provider = JsonProvider.provider();
+          jsonProvider = provider;
+        }
+      }
+    }
+    return provider;
+  }
+
+  private static boolean isJsonApiPresent() {
+    try {
+      Class.forName(
+          "jakarta.json.JsonValue", false, JakartaJsonNavigatorSpi.class.getClassLoader());
+      return true;
+    } catch (ClassNotFoundException | LinkageError e) {
+      return false;
+    }
   }
 }
