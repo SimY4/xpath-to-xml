@@ -54,11 +54,6 @@ public final class NodeView<N extends Node> implements IterableNodeView<N>, Seri
   }
 
   @Override
-  public int compareTo(View<N> other) {
-    return toString().compareTo(other.toString());
-  }
-
-  @Override
   public boolean toBoolean() {
     return true;
   }

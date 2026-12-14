@@ -31,11 +31,6 @@ public final class NumberView<N extends Node> implements View<N>, Serializable {
   }
 
   @Override
-  public int compareTo(View<N> other) {
-    return Double.compare(number, other.toNumber());
-  }
-
-  @Override
   public boolean toBoolean() {
     return 0 != Double.compare(0.0, number);
   }

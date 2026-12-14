@@ -31,11 +31,6 @@ public final class LiteralView<N extends Node> implements View<N>, Serializable 
   }
 
   @Override
-  public int compareTo(View<N> other) {
-    return literal.compareTo(other.toString());
-  }
-
-  @Override
   public boolean toBoolean() {
     return !literal.isEmpty();
   }

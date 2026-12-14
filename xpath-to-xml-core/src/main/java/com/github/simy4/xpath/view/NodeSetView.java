@@ -46,16 +46,6 @@ public abstract class NodeSetView<N extends Node> implements IterableNodeView<N>
   }
 
   @Override
-  public int compareTo(View<N> other) {
-    final Iterator<NodeView<N>> iterator = iterator();
-    if (iterator.hasNext()) {
-      return iterator.next().compareTo(other);
-    } else {
-      return other.toBoolean() ? -1 : 0;
-    }
-  }
-
-  @Override
   public boolean toBoolean() {
     return iterator().hasNext();
   }

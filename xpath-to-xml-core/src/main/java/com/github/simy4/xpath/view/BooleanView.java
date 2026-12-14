@@ -39,11 +39,6 @@ public final class BooleanView<N extends Node> implements View<N>, Serializable 
   }
 
   @Override
-  public int compareTo(View<N> other) {
-    return Boolean.compare(bool, other.toBoolean());
-  }
-
-  @Override
   public boolean toBoolean() {
     return bool;
   }
