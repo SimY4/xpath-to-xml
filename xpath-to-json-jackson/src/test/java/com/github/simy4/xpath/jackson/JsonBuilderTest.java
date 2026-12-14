@@ -20,136 +20,39 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.github.simy4.xpath.XmlBuilder;
-import com.github.simy4.xpath.fixtures.FixtureAccessor;
-import com.github.simy4.xpath.helpers.SimpleNamespaceContext;
-import org.assertj.core.presentation.StandardRepresentation;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
+import com.github.simy4.xpath.fixtures.AbstractJsonBuilderContractTest;
 
-import javax.xml.namespace.NamespaceContext;
-import javax.xml.xpath.XPathExpressionException;
+import java.io.UncheckedIOException;
 
-import java.util.stream.Stream;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.params.provider.Arguments.arguments;
-
-class JsonBuilderTest {
+class JsonBuilderTest extends AbstractJsonBuilderContractTest<JsonNode> {
 
   private final JsonMapper jsonMapper = new JsonMapper();
 
-  static Stream<Arguments> data() {
-    return Stream.of(
-        arguments(new FixtureAccessor("attr", "json"), null),
-        arguments(new FixtureAccessor("attr", "json"), new SimpleNamespaceContext()),
-        arguments(new FixtureAccessor("simple", "json"), null),
-        arguments(new FixtureAccessor("simple", "json"), new SimpleNamespaceContext()),
-        arguments(new FixtureAccessor("special", "json"), null),
-        arguments(new FixtureAccessor("special", "json"), new SimpleNamespaceContext()));
+  @Override
+  protected String fixtureType() {
+    return "json";
   }
 
-  @ParameterizedTest
-  @MethodSource("data")
-  void shouldBuildJsonFromSetOfXPaths(
-      FixtureAccessor fixtureAccessor, NamespaceContext namespaceContext)
-      throws XPathExpressionException, JsonProcessingException {
-    var xmlProperties = fixtureAccessor.getXmlProperties();
-    var builtDocument =
-        new XmlBuilder(namespaceContext)
-            .putAll(xmlProperties.keySet())
-            .build(new ObjectNode(JsonNodeFactory.instance));
-
-    assertThat(builtDocument)
-        .withRepresentation(new JsonRepresentation())
-        .isEqualTo(stringToJson(fixtureAccessor.getPutXml()));
+  @Override
+  protected JsonNode parse(String document) {
+    try {
+      return jsonMapper.readTree(document);
+    } catch (JsonProcessingException e) {
+      throw new UncheckedIOException(e);
+    }
   }
 
-  @ParameterizedTest
-  @MethodSource("data")
-  void shouldBuildJsonFromSetOfXPathsAndSetValues(
-      FixtureAccessor fixtureAccessor, NamespaceContext namespaceContext)
-      throws XPathExpressionException, JsonProcessingException {
-    var xmlProperties = fixtureAccessor.getXmlProperties();
-    var builtDocument =
-        new XmlBuilder(namespaceContext)
-            .putAll(xmlProperties)
-            .build(new ObjectNode(JsonNodeFactory.instance));
-
-    assertThat(builtDocument)
-        .withRepresentation(new JsonRepresentation())
-        .isEqualTo(stringToJson(fixtureAccessor.getPutValueXml()));
+  @Override
+  protected JsonNode newObject() {
+    return JsonNodeFactory.instance.objectNode();
   }
 
-  @ParameterizedTest
-  @MethodSource("data")
-  void shouldModifyJsonWhenXPathsAreNotTraversable(
-      FixtureAccessor fixtureAccessor, NamespaceContext namespaceContext)
-      throws XPathExpressionException, JsonProcessingException {
-    var xmlProperties = fixtureAccessor.getXmlProperties();
-    var json = fixtureAccessor.getPutXml();
-    var oldDocument = stringToJson(json);
-    var builtDocument = new XmlBuilder(namespaceContext).putAll(xmlProperties).build(oldDocument);
-
-    assertThat(builtDocument)
-        .withRepresentation(new JsonRepresentation())
-        .isEqualTo(stringToJson(fixtureAccessor.getPutValueXml()));
-  }
-
-  @ParameterizedTest
-  @MethodSource("data")
-  void shouldNotModifyJsonWhenAllXPathsTraversable(
-      FixtureAccessor fixtureAccessor, NamespaceContext namespaceContext)
-      throws XPathExpressionException, JsonProcessingException {
-    var xmlProperties = fixtureAccessor.getXmlProperties();
-    var json = fixtureAccessor.getPutValueXml();
-    var oldDocument = stringToJson(json);
-    var builtDocument = new XmlBuilder(namespaceContext).putAll(xmlProperties).build(oldDocument);
-
-    assertThat(builtDocument)
-        .withRepresentation(new JsonRepresentation())
-        .isEqualTo(stringToJson(json));
-
-    builtDocument =
-        new XmlBuilder(namespaceContext).putAll(xmlProperties.keySet()).build(oldDocument);
-
-    assertThat(builtDocument)
-        .withRepresentation(new JsonRepresentation())
-        .isEqualTo(stringToJson(json));
-  }
-
-  @ParameterizedTest
-  @MethodSource("data")
-  void shouldRemovePathsFromExistingJson(
-      FixtureAccessor fixtureAccessor, NamespaceContext namespaceContext)
-      throws XPathExpressionException, JsonProcessingException {
-    var xmlProperties = fixtureAccessor.getXmlProperties();
-    var json = fixtureAccessor.getPutValueXml();
-    var oldDocument = stringToJson(json);
-    var builtDocument =
-        new XmlBuilder(namespaceContext).removeAll(xmlProperties.keySet()).build(oldDocument);
-
-    assertThat(builtDocument)
-        .withRepresentation(new JsonRepresentation())
-        .isNotEqualTo(stringToJson(fixtureAccessor.getPutValueXml()));
-  }
-
-  private JsonNode stringToJson(String xml) throws JsonProcessingException {
-    return jsonMapper.readTree(xml);
-  }
-
-  final class JsonRepresentation extends StandardRepresentation {
-    @Override
-    protected String fallbackToStringOf(Object object) {
-      try {
-        return object instanceof JsonNode
-            ? jsonMapper.writer(SerializationFeature.INDENT_OUTPUT).writeValueAsString(object)
-            : super.fallbackToStringOf(object);
-      } catch (JsonProcessingException e) {
-        throw new RuntimeException(e);
-      }
+  @Override
+  protected String render(JsonNode json) {
+    try {
+      return jsonMapper.writer(SerializationFeature.INDENT_OUTPUT).writeValueAsString(json);
+    } catch (JsonProcessingException e) {
+      throw new UncheckedIOException(e);
     }
   }
 }
