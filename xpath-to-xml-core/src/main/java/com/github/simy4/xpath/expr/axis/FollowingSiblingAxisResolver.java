@@ -47,7 +47,7 @@ public class FollowingSiblingAxisResolver extends AbstractAxisResolver {
         : () -> {
           final Iterator<? extends N> it = navigator.elementsOf(parent).iterator();
           while (it.hasNext()) {
-            if (node == it.next()) {
+            if (node.equals(it.next())) {
               break;
             }
           }

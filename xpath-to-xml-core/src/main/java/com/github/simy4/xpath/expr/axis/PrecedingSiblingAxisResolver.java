@@ -107,7 +107,7 @@ public class PrecedingSiblingAxisResolver extends AbstractAxisResolver {
         if (children.hasNext()) {
           final T next = children.next();
           hasPeeked = true;
-          if (next == current) {
+          if (next.equals(current)) {
             noMoreElements = true;
           } else {
             this.next = next;

@@ -206,7 +206,7 @@ class FollowingSiblingAxisResolverTest extends AbstractAxisResolverTest {
   @Override
   void setUpResolvableAxis() {
     doReturn(parentParent).when(navigator).parentOf(parentNode.getNode());
-    doReturn(asList(node("node11"), parentNode.getNode(), node(name)))
+    doReturn(asList(node("node11"), node("node"), node(name)))
         .when(navigator)
         .elementsOf(parentParent);
     doReturn(asList(node("node1111"), node("node1112"))).when(navigator).elementsOf(node("node11"));
