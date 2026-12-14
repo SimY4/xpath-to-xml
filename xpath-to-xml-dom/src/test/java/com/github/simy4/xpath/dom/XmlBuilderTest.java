@@ -18,6 +18,7 @@ package com.github.simy4.xpath.dom;
 import com.github.simy4.xpath.XmlBuilder;
 import com.github.simy4.xpath.fixtures.FixtureAccessor;
 import com.github.simy4.xpath.helpers.SimpleNamespaceContext;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -191,6 +192,35 @@ class XmlBuilderTest {
           .isNull();
     }
     assertThat(xmlToString(builtDocument)).isNotEqualTo(fixtureAccessor.getPutValueXml());
+  }
+
+  @Test
+  void shouldMatchNamespacedElementsWithWildcard() throws Exception {
+    var documentBuilderFactory = DocumentBuilderFactory.newInstance();
+    documentBuilderFactory.setNamespaceAware(true);
+    var document =
+        stringToXml(
+            documentBuilderFactory.newDocumentBuilder(),
+            "<root xmlns:my=\"http://www.example.com/my\"><my:child/></root>");
+
+    var builtDocument = new XmlBuilder().remove("/root/*").build(document);
+
+    assertThat(builtDocument.getDocumentElement().getChildNodes().getLength()).isZero();
+  }
+
+  @Test
+  void shouldTraverseExistingSiblings() throws Exception {
+    var documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+    var document = stringToXml(documentBuilder, "<root><a/><b/><c/></root>");
+
+    var builtDocument =
+        new XmlBuilder()
+            .put("/root/b/following-sibling::c")
+            .put("/root/b/preceding-sibling::a")
+            .remove("/root/b/preceding-sibling::*")
+            .build(document);
+
+    assertThat(xmlToString(builtDocument)).isEqualToIgnoringWhitespace("<root><b/><c/></root>");
   }
 
   private Document stringToXml(DocumentBuilder documentBuilder, String xml)

@@ -67,6 +67,8 @@ abstract class AbstractAxisResolver implements AxisResolver, Predicate<Node>, Se
 
   @Override
   public String toString() {
-    return name.toString();
+    return "*".equals(name.getNamespaceURI()) && "*".equals(name.getLocalPart())
+        ? "*"
+        : name.toString();
   }
 }

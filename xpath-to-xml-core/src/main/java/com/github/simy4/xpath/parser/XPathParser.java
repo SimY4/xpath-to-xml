@@ -335,7 +335,7 @@ public class XPathParser implements Serializable {
           context.match(Type.COLON);
           return new QName(star.getToken(), context.match(Type.IDENTIFIER).getToken());
         } else {
-          return new QName(star.getToken());
+          return ANY;
         }
       case Type.IDENTIFIER:
         final Token identifier = context.match(Type.IDENTIFIER);
