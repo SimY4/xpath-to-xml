@@ -49,7 +49,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 public abstract class AbstractJsonBuilderContractTest<J> {
 
   private static final String[] BUILD_FIXTURES = {
-    "attr", "simple", "special", "json-position", "json-siblings"
+    "attr", "simple", "special", "position", "siblings"
   };
   private static final String[] MODIFY_FIXTURES = {"json-types", "json-arrays", "json-root-array"};
 

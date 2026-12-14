@@ -1,0 +1,7 @@
+<breakfast_menu>
+    <food name="Belgian Waffles"/>
+    <food name="Strawberry Belgian Waffles"/>
+    <food name="Berry-Berry Belgian Waffles"/>
+    <food name="French Toast"/>
+    <food description="Two eggs, bacon or sausage, toast, and our ever-popular hash browns" name="Homestyle Breakfast" price="$6.95"/>
+</breakfast_menu>

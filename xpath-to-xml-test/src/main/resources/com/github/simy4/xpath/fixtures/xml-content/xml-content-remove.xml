@@ -1,0 +1,10 @@
+<catalog>
+    <!-- books on sale -->
+    <book id="1">
+        <price>10</price>
+    </book>
+    <book id="2">
+        <title>Second</title>
+        <note>Mixed <b>bold</b> text</note>
+    </book>
+</catalog>

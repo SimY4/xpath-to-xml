@@ -1,0 +1,19 @@
+<my:breakfast_menu xmlns:my="http://www.example.com/my">
+    <my:food>
+        <my:name>Belgian Waffles</my:name>
+    </my:food>
+    <my:food>
+        <my:name>Strawberry Belgian Waffles</my:name>
+    </my:food>
+    <my:food>
+        <my:name>Berry-Berry Belgian Waffles</my:name>
+    </my:food>
+    <my:food>
+        <my:name>French Toast</my:name>
+    </my:food>
+    <my:food>
+        <my:name>Homestyle Breakfast</my:name>
+        <my:price>$6.95</my:price>
+        <my:description>Two eggs, bacon or sausage, toast, and our ever-popular hash browns</my:description>
+    </my:food>
+</my:breakfast_menu>

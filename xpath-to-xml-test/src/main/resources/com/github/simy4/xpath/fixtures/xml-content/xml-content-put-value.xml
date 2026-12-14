@@ -1,0 +1,15 @@
+<catalog>
+    <!-- books on sale -->
+    <book id="1" lang="fr">
+        <title>New Title</title>
+        <summary>Plain summary</summary>
+        <price currency="USD">10</price>
+    </book>
+    <book id="2" lang="de" reviewed="yes">
+        <title>Second</title>
+        <note>Mixed <b>bold</b> text</note>
+    </book>
+    <book>
+        <title>Third</title>
+    </book>
+</catalog>

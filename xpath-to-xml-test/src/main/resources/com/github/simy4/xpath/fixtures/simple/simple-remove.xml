@@ -1,0 +1,19 @@
+<breakfast_menu>
+    <food>
+        <name>Belgian Waffles</name>
+    </food>
+    <food>
+        <name>Strawberry Belgian Waffles</name>
+    </food>
+    <food>
+        <name>Berry-Berry Belgian Waffles</name>
+    </food>
+    <food>
+        <name>French Toast</name>
+    </food>
+    <food>
+        <name>Homestyle Breakfast</name>
+        <price>$6.95</price>
+        <description>Two eggs, bacon or sausage, toast, and our ever-popular hash browns</description>
+    </food>
+</breakfast_menu>

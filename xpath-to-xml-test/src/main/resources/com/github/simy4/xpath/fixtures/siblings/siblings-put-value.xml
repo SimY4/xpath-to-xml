@@ -1,0 +1,17 @@
+<list>
+    <entry id="a">
+        <name>A</name>
+    </entry>
+    <entry id="ab">
+        <name>AB</name>
+    </entry>
+    <entry id="b">
+        <name>B</name>
+    </entry>
+    <entry id="bc">
+        <name>BC</name>
+    </entry>
+    <entry id="c">
+        <name>C</name>
+    </entry>
+</list>
