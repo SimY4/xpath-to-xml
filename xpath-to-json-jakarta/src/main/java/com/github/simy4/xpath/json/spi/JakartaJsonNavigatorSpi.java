@@ -17,8 +17,7 @@ package com.github.simy4.xpath.json.spi;
 
 import com.github.simy4.xpath.XmlBuilderException;
 import com.github.simy4.xpath.json.navigator.JakartaJsonNavigator;
-import com.github.simy4.xpath.json.navigator.node.JakartaJsonNode;
-import com.github.simy4.xpath.json.navigator.node.JakartaJsonRootNode;
+import com.github.simy4.xpath.json.navigator.JakartaJsonNode;
 import com.github.simy4.xpath.navigator.Navigator;
 import com.github.simy4.xpath.spi.Effect;
 import com.github.simy4.xpath.spi.NavigatorSpi;
@@ -41,11 +40,11 @@ public class JakartaJsonNavigatorSpi implements NavigatorSpi {
     if (!canHandle(json)) {
       throw new IllegalArgumentException("JSON model is not supported");
     }
-    final JakartaJsonNode root = new JakartaJsonRootNode((JsonValue) json);
+    final JakartaJsonNode root = JakartaJsonNode.root((JsonValue) json);
     final Navigator<JakartaJsonNode> navigator = new JakartaJsonNavigator(jsonProvider, root);
     for (Effect effect : effects) {
       effect.perform(navigator, root);
     }
-    return (T) root.get();
+    return (T) root.toJson(jsonProvider);
   }
 }
