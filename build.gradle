@@ -99,7 +99,7 @@ nexusPublishing {
 release {
     preCommitText = '[skip ci]'
     git {
-        requireBranch.set('2.x')
+        requireBranch.set('3.x')
     }
 }
 
