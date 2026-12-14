@@ -1,0 +1,4 @@
+product:
+  tags: ["a", "b"]
+  dims:
+    h: 2

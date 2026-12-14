@@ -1,0 +1,26 @@
+{
+  "list": {
+    "entry": [
+      {
+        "id": "a",
+        "name": "A"
+      },
+      {
+        "id": "ab",
+        "name": "AB"
+      },
+      {
+        "id": "b",
+        "name": "B"
+      },
+      {
+        "id": "bc",
+        "name": "BC"
+      },
+      {
+        "id": "c",
+        "name": "C"
+      }
+    ]
+  }
+}

@@ -55,18 +55,50 @@ public final class FixtureAccessor {
     }
   }
 
+  /**
+   * Document to start from for fixtures that modify an existing document instead of building one
+   * from scratch.
+   *
+   * @return input document
+   */
+  public String getInputXml() {
+    return getXml("/com/github/simy4/xpath/fixtures/%1$s/%1$s-input.%2$s");
+  }
+
+  /**
+   * Document produced by applying XPaths without values.
+   *
+   * @return expected document
+   */
   public String getPutXml() {
     return getXml("/com/github/simy4/xpath/fixtures/%1$s/%1$s-put.%2$s");
   }
 
+  /**
+   * Document produced by applying XPaths with values.
+   *
+   * @return expected document
+   */
   public String getPutValueXml() {
     return getXml("/com/github/simy4/xpath/fixtures/%1$s/%1$s-put-value.%2$s");
+  }
+
+  /**
+   * Document produced by removing all XPaths from the put-value document (or from the input
+   * document for fixtures that have one).
+   *
+   * @return expected document
+   */
+  public String getRemoveXml() {
+    return getXml("/com/github/simy4/xpath/fixtures/%1$s/%1$s-remove.%2$s");
   }
 
   private String getXml(String format) {
     final var resource = String.format(format, fixtureName, fixtureType);
     try (var xmlStream = getClass().getResourceAsStream(resource)) {
-      assert null != xmlStream;
+      if (null == xmlStream) {
+        throw new IllegalArgumentException("Fixture document not found: " + resource);
+      }
       return new Scanner(xmlStream, StandardCharsets.UTF_8).useDelimiter("\\A").next();
     } catch (IOException ioe) {
       throw new UncheckedIOException("Unable to fetch XML document " + resource, ioe);

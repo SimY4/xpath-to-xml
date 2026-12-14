@@ -1,22 +1,16 @@
 {
-  "records": [
-    {
-      "record": {
+  "records": {
+    "record": [
+      {
         "title": {}
-      }
-    },
-    {
-      "record": {
+      },
+      {
         "title": {}
-      }
-    },
-    {
-      "record": {
-        "title": {
-          "text": "Third"
-        },
+      },
+      {
+        "title": "Third",
         "tag": {}
       }
-    }
-  ]
+    ]
+  }
 }

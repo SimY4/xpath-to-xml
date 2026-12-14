@@ -1,58 +1,36 @@
 {
-  "breakfast_menu": [
-    {
-      "food": {
-        "name": {
-          "text": "Belgian Waffles"
-        },
+  "breakfast_menu": {
+    "food": [
+      {
+        "name": "Belgian Waffles",
         "price": {},
         "description": {},
         "calories": {}
-      }
-    },
-    {
-      "food": {
-        "name": {
-          "text": "Strawberry Belgian Waffles"
-        },
+      },
+      {
+        "name": "Strawberry Belgian Waffles",
         "price": {},
         "description": {},
         "calories": {}
-      }
-    },
-    {
-      "food": {
-        "name": {
-          "text": "Berry-Berry Belgian Waffles"
-        },
+      },
+      {
+        "name": "Berry-Berry Belgian Waffles",
         "price": {},
         "description": {},
         "calories": {}
-      }
-    },
-    {
-      "food": {
-        "name": {
-          "text": "French Toast"
-        },
+      },
+      {
+        "name": "French Toast",
         "price": {},
         "description": {},
         "calories": {}
-      }
-    },
-    {
-      "food": {
-        "name": {
-          "text": "Homestyle Breakfast"
-        },
-        "price": {
-          "text": "$6.95"
-        },
-        "description": {
-          "text": "Two eggs, bacon or sausage, toast, and our ever-popular hash browns"
-        },
+      },
+      {
+        "name": "Homestyle Breakfast",
+        "price": "$6.95",
+        "description": "Two eggs, bacon or sausage, toast, and our ever-popular hash browns",
         "calories": {}
       }
-    }
-  ]
+    ]
+  }
 }

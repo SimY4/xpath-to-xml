@@ -1,0 +1,17 @@
+{
+  "product": {
+    "name": "Widget",
+    "price": 9.99,
+    "weight": 1.5,
+    "stock": 10,
+    "active": true,
+    "discontinued": false,
+    "code": "007",
+    "rating": null,
+    "tags": ["a", "b"],
+    "dims": {
+      "w": 1,
+      "h": 2
+    }
+  }
+}

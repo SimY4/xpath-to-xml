@@ -1,0 +1,17 @@
+{
+  "product": {
+    "name": "Gadget",
+    "price": 12.5,
+    "weight": "heavy",
+    "stock": 11,
+    "active": false,
+    "discontinued": "yes",
+    "code": "008",
+    "rating": "5",
+    "tags": ["a", "b"],
+    "dims": {
+      "w": 3,
+      "h": 2
+    }
+  }
+}

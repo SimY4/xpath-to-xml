@@ -1,9 +1,6 @@
 records:
-- record:
-    title: {}
-- record:
-    title: {}
-- record:
-    title:
-      text: "Third"
+  record:
+  - title: {}
+  - title: {}
+  - title: "Third"
     tag: {}
