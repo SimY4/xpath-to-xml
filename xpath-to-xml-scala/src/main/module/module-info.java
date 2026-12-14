@@ -4,7 +4,6 @@ module com.github.simych.xpath.scala {
   requires scala.xml;
 
   exports com.github.simy4.xpath.scala;
-  exports com.github.simy4.xpath.scala.impl;
 
   provides com.github.simy4.xpath.spi.NavigatorSpi with
       com.github.simy4.xpath.scala.spi.ScalaXmlNavigatorSpi;
