@@ -17,9 +17,11 @@ package com.github.simy4.xpath.parser;
 
 import com.github.simy4.xpath.expr.AdditionExpr;
 import com.github.simy4.xpath.expr.AxisStepExpr;
+import com.github.simy4.xpath.expr.DivisionExpr;
 import com.github.simy4.xpath.expr.EqualsExpr;
 import com.github.simy4.xpath.expr.Expr;
 import com.github.simy4.xpath.expr.LiteralExpr;
+import com.github.simy4.xpath.expr.ModExpr;
 import com.github.simy4.xpath.expr.MultiplicationExpr;
 import com.github.simy4.xpath.expr.NotEqualsExpr;
 import com.github.simy4.xpath.expr.NumberExpr;
@@ -230,12 +232,50 @@ class XPathParserTest {
                         namespaceContext),
                     arguments(
                         "1 + 2 + 2 * 2 - -4",
+                        new SubtractionExpr(
+                            new AdditionExpr(
+                                new AdditionExpr(new NumberExpr(1.0), new NumberExpr(2.0)),
+                                new MultiplicationExpr(new NumberExpr(2.0), new NumberExpr(2.0))),
+                            new UnaryExpr(new NumberExpr(4.0))),
+                        namespaceContext),
+                    arguments(
+                        "(1 + 2) * (3 - 4)",
                         new MultiplicationExpr(
+                            new AdditionExpr(new NumberExpr(1.0), new NumberExpr(2.0)),
+                            new SubtractionExpr(new NumberExpr(3.0), new NumberExpr(4.0))),
+                        namespaceContext),
+                    arguments(
+                        "8 div 2 mod 3 * 4",
+                        new MultiplicationExpr(
+                            new ModExpr(
+                                new DivisionExpr(new NumberExpr(8.0), new NumberExpr(2.0)),
+                                new NumberExpr(3.0)),
+                            new NumberExpr(4.0)),
+                        namespaceContext),
+                    arguments(
+                        "1 + 6 div 2 = -(2 - 6)",
+                        new EqualsExpr(
                             new AdditionExpr(
                                 new NumberExpr(1.0),
-                                new AdditionExpr(new NumberExpr(2.0), new NumberExpr(2.0))),
-                            new SubtractionExpr(
-                                new NumberExpr(2.0), new UnaryExpr(new NumberExpr(4.0)))),
+                                new DivisionExpr(new NumberExpr(6.0), new NumberExpr(2.0))),
+                            new UnaryExpr(
+                                new SubtractionExpr(new NumberExpr(2.0), new NumberExpr(6.0)))),
+                        namespaceContext),
+                    arguments(
+                        "div div mod",
+                        new DivisionExpr(
+                            pathExpr(stepExpr(new ChildAxisResolver(new QName("div")))),
+                            pathExpr(stepExpr(new ChildAxisResolver(new QName("mod"))))),
+                        namespaceContext),
+                    arguments(
+                        "a/div * b/mod",
+                        new MultiplicationExpr(
+                            pathExpr(
+                                stepExpr(new ChildAxisResolver(new QName("a"))),
+                                stepExpr(new ChildAxisResolver(new QName("div")))),
+                            pathExpr(
+                                stepExpr(new ChildAxisResolver(new QName("b"))),
+                                stepExpr(new ChildAxisResolver(new QName("mod"))))),
                         namespaceContext),
                     arguments(
                         "book[excerpt]",
@@ -395,7 +435,12 @@ class XPathParserTest {
                     arguments("book[]", namespaceContext),
                     arguments("book[]]", namespaceContext),
                     arguments("book[[]", namespaceContext),
-                    arguments("book[@style='value\"]", namespaceContext)));
+                    arguments("book[@style='value\"]", namespaceContext),
+                    arguments("(1 + 2", namespaceContext),
+                    arguments("1 + 2)", namespaceContext),
+                    arguments("()", namespaceContext),
+                    arguments("1 div", namespaceContext),
+                    arguments("1 mod", namespaceContext)));
   }
 
   @ParameterizedTest(name = "Given simple XPath {0} should parse it into {1} using context {2}")

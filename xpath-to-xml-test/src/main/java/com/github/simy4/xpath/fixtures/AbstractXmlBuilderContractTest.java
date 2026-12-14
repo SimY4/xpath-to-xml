@@ -274,6 +274,17 @@ public abstract class AbstractXmlBuilderContractTest<D> {
   }
 
   @Test
+  void shouldEvaluateArithmetic() throws XPathExpressionException {
+    var built =
+        new XmlBuilder()
+            .put("/r/x[@v = (1 + 2) * 3 div 2 mod 4]")
+            .put("/r/y[a - 1 = 3][-a = -4][a * a div 2 = 8]/@found", "yes")
+            .build(parse("<r><y><a>4</a></y></r>"));
+
+    assertXml(built).isEqualTo(canonical("<r><y found=\"yes\"><a>4</a></y><x v=\"0.5\"/></r>"));
+  }
+
+  @Test
   void shouldReadEmptyElementAsEmptyText() throws XPathExpressionException {
     var built = new XmlBuilder().put("/p[v='']/@found", "yes").build(parse("<p><v/></p>"));
 

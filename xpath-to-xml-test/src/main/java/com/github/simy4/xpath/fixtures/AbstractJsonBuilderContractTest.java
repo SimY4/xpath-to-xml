@@ -247,6 +247,19 @@ public abstract class AbstractJsonBuilderContractTest<J> {
   }
 
   @Test
+  void shouldEvaluateArithmetic() throws XPathExpressionException {
+    var built =
+        new XmlBuilder()
+            .put("/r/x[@v = (1 + 2) * 3 div 2 mod 4]")
+            .put("/r/y[a - 1 = 3][-a = -4][a * a div 2 = 8]/@found", "yes")
+            .build(parse("{\"r\": {\"y\": {\"a\": 4}}}"));
+
+    assertJson(built)
+        .isEqualTo(
+            parse("{\"r\": {\"y\": {\"a\": 4, \"found\": \"yes\"}, \"x\": {\"v\": \"0.5\"}}}"));
+  }
+
+  @Test
   void shouldReadNullAsEmptyText() throws XPathExpressionException {
     var built =
         new XmlBuilder().put("/p[@v='']/@found", "yes").build(parse("{\"p\": {\"v\": null}}"));

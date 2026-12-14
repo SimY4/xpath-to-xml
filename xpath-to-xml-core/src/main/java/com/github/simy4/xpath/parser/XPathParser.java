@@ -17,6 +17,7 @@ package com.github.simy4.xpath.parser;
 
 import com.github.simy4.xpath.expr.AdditionExpr;
 import com.github.simy4.xpath.expr.AxisStepExpr;
+import com.github.simy4.xpath.expr.DivisionExpr;
 import com.github.simy4.xpath.expr.EqualsExpr;
 import com.github.simy4.xpath.expr.Expr;
 import com.github.simy4.xpath.expr.GreaterThanExpr;
@@ -24,6 +25,7 @@ import com.github.simy4.xpath.expr.GreaterThanOrEqualsExpr;
 import com.github.simy4.xpath.expr.LessThanExpr;
 import com.github.simy4.xpath.expr.LessThanOrEqualsExpr;
 import com.github.simy4.xpath.expr.LiteralExpr;
+import com.github.simy4.xpath.expr.ModExpr;
 import com.github.simy4.xpath.expr.MultiplicationExpr;
 import com.github.simy4.xpath.expr.NotEqualsExpr;
 import com.github.simy4.xpath.expr.NumberExpr;
@@ -66,6 +68,8 @@ public class XPathParser implements Serializable {
 
   private static final long serialVersionUID = 1L;
   private static final QName ANY = new QName("*", "*");
+  private static final String DIV = "div";
+  private static final String MOD = "mod";
 
   @SuppressWarnings("serial")
   private final NamespaceContext namespaceContext;
@@ -153,21 +157,26 @@ public class XPathParser implements Serializable {
 
   private Expr MultiplicativeExpr(Context context) throws XPathExpressionException {
     Expr left = UnaryExpr(context);
-    short type = context.tokenAt(1).getType();
-    while (Type.STAR == type) {
-      Expr right;
-      switch (type) {
-        case Type.STAR:
-          context.match(Type.STAR);
-          right = UnaryExpr(context);
-          left = new MultiplicationExpr(left, right);
-          break;
-        default:
-          throw context.error(context.tokenAt(1), Type.STAR);
+    while (true) {
+      final Token token = context.tokenAt(1);
+      // after an operand '*' is a multiply operator and 'div' and 'mod' are operator names
+      if (Type.STAR == token.getType()) {
+        context.match(Type.STAR);
+        left = new MultiplicationExpr(left, UnaryExpr(context));
+      } else if (isOperatorName(token, DIV)) {
+        context.match(Type.IDENTIFIER);
+        left = new DivisionExpr(left, UnaryExpr(context));
+      } else if (isOperatorName(token, MOD)) {
+        context.match(Type.IDENTIFIER);
+        left = new ModExpr(left, UnaryExpr(context));
+      } else {
+        return left;
       }
-      type = context.tokenAt(1).getType();
     }
-    return left;
+  }
+
+  private static boolean isOperatorName(Token token, String name) {
+    return Type.IDENTIFIER == token.getType() && name.equals(token.getToken());
   }
 
   private Expr UnaryExpr(Context context) throws XPathExpressionException {
@@ -189,6 +198,11 @@ public class XPathParser implements Serializable {
       case Type.DOUBLE:
         token = context.match(Type.DOUBLE).getToken();
         return new NumberExpr(Double.parseDouble(token));
+      case Type.LEFT_PAREN:
+        context.match(Type.LEFT_PAREN);
+        final Expr expr = Expr(context);
+        context.match(Type.RIGHT_PAREN);
+        return expr;
       default:
         return PathExpr(context);
     }

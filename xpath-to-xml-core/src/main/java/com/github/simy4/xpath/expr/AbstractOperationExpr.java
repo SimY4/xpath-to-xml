@@ -55,6 +55,10 @@ abstract class AbstractOperationExpr implements Expr, Serializable {
 
   @Override
   public final String toString() {
-    return leftExpr.toString() + ' ' + operator() + ' ' + rightExpr.toString();
+    return operand(leftExpr) + ' ' + operator() + ' ' + operand(rightExpr);
+  }
+
+  private static String operand(Expr expr) {
+    return expr instanceof AbstractOperationExpr ? "(" + expr + ')' : expr.toString();
   }
 }

@@ -55,6 +55,14 @@ class XPathLexer implements Iterator<Token> {
           token = new Token(Type.RIGHT_BRACKET, xpath, cursor, cursor + 1);
           cursor += 1;
           break;
+        case '(':
+          token = new Token(Type.LEFT_PAREN, xpath, cursor, cursor + 1);
+          cursor += 1;
+          break;
+        case ')':
+          token = new Token(Type.RIGHT_PAREN, xpath, cursor, cursor + 1);
+          cursor += 1;
+          break;
         case '+':
           token = new Token(Type.PLUS, xpath, cursor, cursor + 1);
           cursor += 1;

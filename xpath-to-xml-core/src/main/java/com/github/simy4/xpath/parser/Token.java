@@ -81,6 +81,8 @@ final class Token {
 
     static final short LEFT_BRACKET = 21;
     static final short RIGHT_BRACKET = 22;
+    static final short LEFT_PAREN = 23;
+    static final short RIGHT_PAREN = 24;
 
     static final short LITERAL = 26;
 
@@ -112,6 +114,8 @@ final class Token {
       lookupMap.put(DOUBLE_COLON, "'::'");
       lookupMap.put(LEFT_BRACKET, "'['");
       lookupMap.put(RIGHT_BRACKET, "']'");
+      lookupMap.put(LEFT_PAREN, "'('");
+      lookupMap.put(RIGHT_PAREN, "')'");
       lookupMap.put(LITERAL, "<literal>");
       lookupMap.put(DOUBLE, "<number>");
       LOOKUP_MAP = Collections.unmodifiableMap(lookupMap);
