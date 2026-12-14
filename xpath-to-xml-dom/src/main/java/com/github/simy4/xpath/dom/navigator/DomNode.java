@@ -17,6 +17,7 @@ package com.github.simy4.xpath.dom.navigator;
 
 import com.github.simy4.xpath.navigator.Node;
 
+import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
 
 import java.io.Serializable;
@@ -42,7 +43,12 @@ public final class DomNode implements Node, Serializable {
     if (null == localPart) {
       return new QName(node.getNodeName());
     } else {
-      return new QName(node.getNamespaceURI(), localPart, node.getPrefix());
+      // namespace-aware DOM reports no prefix as null, QName requires ""
+      final String prefix = node.getPrefix();
+      return new QName(
+          node.getNamespaceURI(),
+          localPart,
+          null == prefix ? XMLConstants.DEFAULT_NS_PREFIX : prefix);
     }
   }
 
