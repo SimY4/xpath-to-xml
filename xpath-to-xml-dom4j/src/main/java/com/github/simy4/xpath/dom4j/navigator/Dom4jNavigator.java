@@ -80,8 +80,12 @@ public final class Dom4jNavigator implements Navigator<Dom4jNode> {
 
   @Override
   public void setText(Dom4jNode node, String text) {
+    final var wrappedNode = node.getNode();
     try {
-      node.getNode().setText(text);
+      if (Node.ELEMENT_NODE == wrappedNode.getNodeType()) {
+        ((Element) wrappedNode).clearContent();
+      }
+      wrappedNode.setText(text);
     } catch (UnsupportedOperationException uoe) {
       throw new XmlBuilderException("Unable to set text content to " + node, uoe);
     }
@@ -89,17 +93,7 @@ public final class Dom4jNavigator implements Navigator<Dom4jNode> {
 
   @Override
   public void appendPrev(Dom4jNode node, Dom4jNode prepend) throws XmlBuilderException {
-    final var wrappedNode = node.getNode();
-    final var nodeToPrepend = prepend.getNode();
-    if (Node.ELEMENT_NODE != nodeToPrepend.getNodeType()) {
-      throw new XmlBuilderException("Unable to append prev a non-element node " + prepend);
-    }
-    final var parent = wrappedNode.getParent();
-    if (null == parent) {
-      throw new XmlBuilderException("Unable to prepend - no parent found of " + node);
-    }
-    final int prependIndex = parent.indexOf(wrappedNode);
-    parent.elements().add(prependIndex, (Element) nodeToPrepend);
+    insertSibling(node, prepend, 0);
   }
 
   @Override
@@ -109,27 +103,37 @@ public final class Dom4jNavigator implements Navigator<Dom4jNode> {
 
   @Override
   public void appendNext(Dom4jNode node, Dom4jNode append) throws XmlBuilderException {
+    insertSibling(node, append, 1);
+  }
+
+  private static void insertSibling(Dom4jNode node, Dom4jNode sibling, int offset)
+      throws XmlBuilderException {
     final var wrappedNode = node.getNode();
-    final var nodeToAppend = append.getNode();
-    if (Node.ELEMENT_NODE != nodeToAppend.getNodeType()) {
-      throw new XmlBuilderException("Unable to append next a non-element node " + append);
+    final var siblingNode = sibling.getNode();
+    if (Node.ELEMENT_NODE != wrappedNode.getNodeType()
+        || Node.ELEMENT_NODE != siblingNode.getNodeType()) {
+      throw new XmlBuilderException("Unable to insert " + sibling + " as a sibling of " + node);
     }
     final var parent = wrappedNode.getParent();
     if (null == parent) {
-      throw new XmlBuilderException("Unable to append - no parent found of " + node);
+      throw new XmlBuilderException("Unable to insert sibling - no parent found of " + node);
     }
-    parent.elements().add((Element) nodeToAppend);
+    final var content = parent.content();
+    content.add(content.indexOf(wrappedNode) + offset, siblingNode);
   }
 
   @Override
   public void remove(Dom4jNode node) {
     final var wrappedNode = node.getNode();
     final var parent = wrappedNode.getParent();
+    final var document = wrappedNode.getDocument();
     if (parent != null) {
       parent.remove(wrappedNode);
+    } else if (null != document && wrappedNode == document.getRootElement()) {
+      document.remove(wrappedNode);
     } else {
       throw new XmlBuilderException(
-          "Unable to remove node " + node + ". Node either root or in detached state");
+          "Unable to remove node " + node + ". Node either document or in detached state");
     }
   }
 }

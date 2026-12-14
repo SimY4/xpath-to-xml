@@ -37,7 +37,7 @@ abstract class AbstractDom4jNode<N extends Node> implements Dom4jNode, Serializa
 
   @Override
   public final String getText() {
-    return node.getText();
+    return node.getStringValue();
   }
 
   @Override
