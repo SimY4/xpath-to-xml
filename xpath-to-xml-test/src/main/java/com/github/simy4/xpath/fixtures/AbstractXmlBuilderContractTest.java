@@ -345,6 +345,16 @@ public abstract class AbstractXmlBuilderContractTest<D> {
   }
 
   @Test
+  void shouldCreatePositionalFollowingSiblingAfterExistingOnes() throws XPathExpressionException {
+    var built =
+        new XmlBuilder()
+            .put("/r/c/following-sibling::d[2]", "x")
+            .build(parse("<r><c/><d/><e/></r>"));
+
+    assertXml(built).isEqualTo(canonical("<r><c/><d/><d>x</d><e/></r>"));
+  }
+
+  @Test
   void shouldNotFindSiblingsOfAttribute() throws XPathExpressionException {
     var xml = "<r id=\"1\"><a/><b/></r>";
 

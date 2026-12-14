@@ -33,6 +33,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -111,6 +112,81 @@ class FollowingSiblingAxisResolverTest extends AbstractAxisResolverTest {
   }
 
   @Test
+  @DisplayName("Should create element after the last matching sibling")
+  void shouldCreateElementAfterLastMatch() {
+    // given
+    doReturn(parentParent).when(navigator).parentOf(parentNode.getNode());
+    doReturn(asList(node(name), parentNode.getNode(), node(name), node("other"), node(name)))
+        .when(navigator)
+        .elementsOf(parentParent);
+
+    // when
+    var result = axisResolver.createAxisNode(navigator, parentNode, 3);
+
+    // then
+    assertThat(result.getNode()).isEqualTo(node("name"));
+    assertThat(result.getPosition()).isEqualTo(3);
+    verify(navigator).appendNext(node(name), node("name"));
+    verify(navigator, never()).appendNext(parentNode.getNode(), node("name"));
+    verify(navigator, never()).appendNext(node("other"), node("name"));
+  }
+
+  @Test
+  @DisplayName("When first position should create element right after context")
+  void shouldCreateFirstElementNextToContext() {
+    // given
+    doReturn(parentParent).when(navigator).parentOf(parentNode.getNode());
+    doReturn(asList(parentNode.getNode(), node(name))).when(navigator).elementsOf(parentParent);
+
+    // when
+    axisResolver.createAxisNode(navigator, parentNode, 1);
+
+    // then
+    verify(navigator).appendNext(parentNode.getNode(), node("name"));
+  }
+
+  @Test
+  @DisplayName("When following should create element after the sibling containing the match")
+  void shouldCreateElementAfterSiblingContainingMatch() {
+    // given
+    doReturn(parentParent).when(navigator).parentOf(parentNode.getNode());
+    doReturn(asList(parentNode.getNode(), node("holder"), node("other")))
+        .when(navigator)
+        .elementsOf(parentParent);
+    doReturn(asList(node(name))).when(navigator).elementsOf(node("holder"));
+    axisResolver = new FollowingSiblingAxisResolver(name, false);
+
+    // when
+    axisResolver.createAxisNode(navigator, parentNode, 2);
+
+    // then
+    verify(navigator).appendNext(node("holder"), node("name"));
+  }
+
+  @Test
+  @DisplayName("When context is not an element should throw on create")
+  void shouldThrowOnCreateWhenContextIsNotAnElement() {
+    // given
+    doReturn(parentParent).when(navigator).parentOf(parentNode.getNode());
+    doReturn(asList(node("a1"), node("a2"))).when(navigator).elementsOf(parentParent);
+
+    // when
+    assertThatThrownBy(() -> axisResolver.createAxisNode(navigator, parentNode, 1))
+        .isInstanceOf(XmlBuilderException.class);
+  }
+
+  @Test
+  @DisplayName("When there is no parent should throw on create")
+  void shouldThrowOnCreateWhenThereIsNoParent() {
+    // given
+    doReturn(null).when(navigator).parentOf(parentNode.getNode());
+
+    // when
+    assertThatThrownBy(() -> axisResolver.createAxisNode(navigator, parentNode, 1))
+        .isInstanceOf(XmlBuilderException.class);
+  }
+
+  @Test
   @DisplayName("Should create element")
   void shouldCreateElement() {
     // given
@@ -169,6 +245,7 @@ class FollowingSiblingAxisResolverTest extends AbstractAxisResolverTest {
   void shouldThrowOnAppendNode() {
     // given
     when(navigator.parentOf(parentNode.getNode())).thenReturn(parentParent);
+    doReturn(asList(parentNode.getNode(), node("node11"))).when(navigator).elementsOf(parentParent);
     doThrow(XmlBuilderException.class)
         .when(navigator)
         .appendNext(any(TestNode.class), any(TestNode.class));
@@ -187,6 +264,7 @@ class FollowingSiblingAxisResolverTest extends AbstractAxisResolverTest {
   void shouldPropagateIfFailedToCreateElement() {
     // given
     when(navigator.parentOf(parentNode.getNode())).thenReturn(parentParent);
+    doReturn(asList(parentNode.getNode(), node("node11"))).when(navigator).elementsOf(parentParent);
     when(navigator.createElement(any(TestNode.class), any(QName.class)))
         .thenThrow(XmlBuilderException.class);
 

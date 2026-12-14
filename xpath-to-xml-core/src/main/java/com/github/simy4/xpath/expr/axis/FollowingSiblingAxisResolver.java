@@ -57,6 +57,11 @@ public class FollowingSiblingAxisResolver extends AbstractAxisResolver {
         };
   }
 
+  /**
+   * Creates new following sibling. The first node goes right after the context node. Any other
+   * position goes after every existing node of this axis: after the last following sibling that
+   * matches.
+   */
   @Override
   public <N extends Node> NodeView<N> createAxisNode(
       Navigator<N> navigator, NodeView<N> node, int position) throws XmlBuilderException {
@@ -64,8 +69,26 @@ public class FollowingSiblingAxisResolver extends AbstractAxisResolver {
       throw new XmlBuilderException("Wildcard elements cannot be created");
     }
     final N nodeNode = node.getNode();
-    final N newElement = navigator.createElement(navigator.parentOf(nodeNode), name);
-    navigator.appendNext(nodeNode, newElement);
+    final N parent = navigator.parentOf(nodeNode);
+    if (null == parent) {
+      throw new XmlBuilderException("Unable to create sibling of " + nodeNode);
+    }
+    N anchor = null;
+    for (N child : navigator.elementsOf(parent)) {
+      if (null == anchor) {
+        if (nodeNode.equals(child)) {
+          anchor = nodeNode;
+        }
+      } else if (position > 1 && matches(navigator, child, !sibling)) {
+        anchor = child;
+      }
+    }
+    if (null == anchor) {
+      // context node is not an element (e.g. an attribute) and has no siblings
+      throw new XmlBuilderException("Unable to create sibling of " + nodeNode);
+    }
+    final N newElement = navigator.createElement(parent, name);
+    navigator.appendNext(anchor, newElement);
     return new NodeView<>(newElement, position);
   }
 

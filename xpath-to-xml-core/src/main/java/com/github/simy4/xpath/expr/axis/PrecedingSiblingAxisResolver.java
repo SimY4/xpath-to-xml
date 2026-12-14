@@ -77,6 +77,11 @@ public class PrecedingSiblingAxisResolver extends AbstractAxisResolver {
     }
   }
 
+  /**
+   * Creates new preceding sibling. The first node goes right before the context node. Any other
+   * position goes farther than every existing node of this axis: before the first preceding sibling
+   * that matches.
+   */
   @Override
   public <N extends Node> NodeView<N> createAxisNode(
       Navigator<N> navigator, NodeView<N> node, int position) throws XmlBuilderException {
@@ -88,11 +93,15 @@ public class PrecedingSiblingAxisResolver extends AbstractAxisResolver {
     if (null == parent) {
       throw new XmlBuilderException("Unable to create sibling of " + nodeNode);
     }
+    N anchor = null;
     for (N child : navigator.elementsOf(parent)) {
       if (nodeNode.equals(child)) {
         final N newElement = navigator.createElement(parent, name);
-        navigator.appendPrev(nodeNode, newElement);
+        navigator.appendPrev(null == anchor ? nodeNode : anchor, newElement);
         return new NodeView<>(newElement, position);
+      }
+      if (position > 1 && null == anchor && matches(navigator, child, !sibling)) {
+        anchor = child;
       }
     }
     // context node is not an element (e.g. an attribute) and has no siblings

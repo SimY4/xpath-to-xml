@@ -120,15 +120,15 @@ public class AxisStepExpr implements StepExpr, Serializable {
     public IterableNodeView<T> apply(NodeView<T> view) {
       final IterableNodeView<T> result;
       final boolean greedy = view.isMarked() && this.greedy;
-      if (predicate
-          .resolve(navigator, view, greedy)
-          .visit(new PredicateVisitor<>(navigator, view, greedy))) {
+      final PredicateVisitor<T> visitor = new PredicateVisitor<>(navigator, view, greedy);
+      if (predicate.resolve(navigator, view, greedy).visit(visitor)) {
         resolved = true;
         result = view;
       } else if (greedy) {
         throw new XmlBuilderException("Unable to satisfy expression predicate: " + predicate);
       } else if (!view.hasNext() && !resolved && this.greedy) {
-        result = apply(view.getPosition() + 1);
+        // only a positional predicate needs the new node to come after the existing ones
+        result = apply(visitor.positional ? view.getPosition() + 1 : 1);
       } else {
         result = NodeSetView.empty();
       }
@@ -142,6 +142,7 @@ public class AxisStepExpr implements StepExpr, Serializable {
     private final Navigator<T> navigator;
     private final NodeView<T> view;
     private final boolean greedy;
+    private boolean positional;
 
     PredicateVisitor(Navigator<T> navigator, NodeView<T> view, boolean greedy) {
       this.navigator = navigator;
@@ -151,6 +152,7 @@ public class AxisStepExpr implements StepExpr, Serializable {
 
     @Override
     public Boolean visit(NumberView<T> numberView) throws XmlBuilderException {
+      positional = true;
       final double number = numberView.toNumber();
       if (0 == Double.compare(number, view.getPosition())) {
         view.mark();

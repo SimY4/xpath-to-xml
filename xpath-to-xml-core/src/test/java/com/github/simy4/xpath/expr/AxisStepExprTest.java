@@ -23,6 +23,7 @@ import com.github.simy4.xpath.util.TestNode;
 import com.github.simy4.xpath.view.BooleanView;
 import com.github.simy4.xpath.view.NodeSetView;
 import com.github.simy4.xpath.view.NodeView;
+import com.github.simy4.xpath.view.NumberView;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -185,10 +186,26 @@ class AxisStepExprTest extends Assertions {
     inOrder.verify(predicate2).resolve(eq(navigator), predicate2ViewCaptor.capture(), eq(true));
     assertThat(predicate1ViewCaptor.getAllValues())
         .extracting(NodeView::hasNext, NodeView::getPosition)
-        .containsExactly(tuple(false, 1), tuple(false, 2));
+        .containsExactly(tuple(false, 1), tuple(false, 1));
     assertThat(predicate2ViewCaptor.getAllValues())
         .extracting(NodeView::hasNext, NodeView::getPosition)
         .containsExactly(tuple(false, 1));
+  }
+
+  @Test
+  @DisplayName("When positional predicate is not satisfied should create node after existing ones")
+  void shouldCreateNodeAfterExistingOnesWhenPositionalPredicateIsNotSatisfied() {
+    // given
+    when(axisResolver.resolveAxis(any(), any(), eq(true))).thenReturn(new NodeView<>(node("node")));
+    when(predicate1.resolve(any(), any(), anyBoolean())).thenReturn(new NumberView<>(2.0));
+    when(predicate2.resolve(any(), any(), anyBoolean())).thenReturn(BooleanView.of(true));
+
+    // when
+    var result = stepExpr.resolve(navigator, parentNode, true);
+
+    // then
+    assertThatIterable(result).isNotEmpty();
+    verify(axisResolver).createAxisNode(navigator, parentNode, 2);
   }
 
   @Test
@@ -212,10 +229,10 @@ class AxisStepExprTest extends Assertions {
     inOrder.verify(predicate2).resolve(eq(navigator), predicate2ViewCaptor.capture(), eq(true));
     assertThat(predicate1ViewCaptor.getAllValues())
         .extracting(NodeView::hasNext, NodeView::getPosition)
-        .containsExactly(tuple(false, 1), tuple(false, 2));
+        .containsExactly(tuple(false, 1), tuple(false, 1));
     assertThat(predicate2ViewCaptor.getAllValues())
         .extracting(NodeView::hasNext, NodeView::getPosition)
-        .containsExactly(tuple(false, 1), tuple(false, 2));
+        .containsExactly(tuple(false, 1), tuple(false, 1));
   }
 
   @Test

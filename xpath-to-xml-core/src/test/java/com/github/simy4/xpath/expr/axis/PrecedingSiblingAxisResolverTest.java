@@ -142,6 +142,84 @@ class PrecedingSiblingAxisResolverTest extends AbstractAxisResolverTest {
   }
 
   @Test
+  @DisplayName("Should create element before the farthest matching sibling")
+  void shouldCreateElementBeforeFarthestMatch() {
+    // given
+    doReturn(parentParent).when(navigator).parentOf(parentNode.getNode());
+    doReturn(asList(node("other"), node(name), node(name), parentNode.getNode()))
+        .when(navigator)
+        .elementsOf(parentParent);
+
+    // when
+    var result = axisResolver.createAxisNode(navigator, parentNode, 3);
+
+    // then
+    assertThat(result.getNode()).isEqualTo(node("name"));
+    assertThat(result.getPosition()).isEqualTo(3);
+    verify(navigator).appendPrev(node(name), node("name"));
+  }
+
+  @Test
+  @DisplayName("When preceding should create element before the sibling containing the match")
+  void shouldCreateElementBeforeSiblingContainingMatch() {
+    // given
+    doReturn(parentParent).when(navigator).parentOf(parentNode.getNode());
+    doReturn(asList(node("other"), node("holder"), parentNode.getNode()))
+        .when(navigator)
+        .elementsOf(parentParent);
+    doReturn(asList(node(name))).when(navigator).elementsOf(node("holder"));
+    axisResolver = new PrecedingSiblingAxisResolver(name, false);
+
+    // when
+    axisResolver.createAxisNode(navigator, parentNode, 2);
+
+    // then
+    verify(navigator).appendPrev(node("holder"), node("name"));
+  }
+
+  @Test
+  @DisplayName("When there is no parent should return empty")
+  void shouldReturnEmptyWhenThereIsNoParent() {
+    // given
+    doReturn(null).when(navigator).parentOf(parentNode.getNode());
+    axisResolver = new PrecedingSiblingAxisResolver(new QName("*", "*"), true);
+
+    // when
+    var result = axisResolver.resolveAxis(navigator, parentNode, false);
+
+    // then
+    assertThatIterable(result).isEmpty();
+  }
+
+  @Test
+  @DisplayName("When following and there is no parent should return empty")
+  void shouldReturnEmptyWhenFollowingAndThereIsNoParent() {
+    // given
+    doReturn(null).when(navigator).parentOf(parentNode.getNode());
+    axisResolver = new PrecedingSiblingAxisResolver(new QName("*", "*"), false);
+
+    // when
+    IterableNodeView<TestNode> result = axisResolver.resolveAxis(navigator, parentNode, false);
+
+    // then
+    assertThatIterable(result).isEmpty();
+  }
+
+  @Test
+  @DisplayName("When first position should create element right before context")
+  void shouldCreateFirstElementNextToContext() {
+    // given
+    doReturn(parentParent).when(navigator).parentOf(parentNode.getNode());
+    doReturn(asList(node(name), parentNode.getNode())).when(navigator).elementsOf(parentParent);
+
+    // when
+    axisResolver.createAxisNode(navigator, parentNode, 1);
+
+    // then
+    verify(navigator).appendPrev(parentNode.getNode(), node("name"));
+  }
+
+  @Test
   @DisplayName("Should create element")
   void shouldCreateElement() {
     // given

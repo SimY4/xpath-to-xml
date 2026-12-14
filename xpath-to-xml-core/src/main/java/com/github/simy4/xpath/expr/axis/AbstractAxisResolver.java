@@ -54,6 +54,30 @@ abstract class AbstractAxisResolver implements AxisResolver, Predicate<Node>, Se
     return "*".equals(name.getNamespaceURI()) || "*".equals(name.getLocalPart());
   }
 
+  /**
+   * Checks whether given node, or any of its descendant elements if {@code deep}, passes this axis
+   * name test.
+   *
+   * @param navigator XML navigator
+   * @param node XML node to check
+   * @param deep whether to check descendant elements
+   * @param <N> XML node type
+   * @return {@code true} if there is a match
+   */
+  protected final <N extends Node> boolean matches(Navigator<N> navigator, N node, boolean deep) {
+    if (test(node)) {
+      return true;
+    }
+    if (deep) {
+      for (N child : navigator.elementsOf(node)) {
+        if (matches(navigator, child, true)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   @Override
   public boolean test(Node t) {
     final QName actual = t.getName();
