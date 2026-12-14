@@ -45,4 +45,20 @@ class NumberViewTest {
   void shouldConvertNumberToXPathString(double number, String string) {
     assertThat(new NumberView<>(number)).hasToString(string);
   }
+
+  static Stream<Arguments> booleans() {
+    return Stream.of(
+        arguments(1.0, true),
+        arguments(-2.5, true),
+        arguments(Double.POSITIVE_INFINITY, true),
+        arguments(0.0, false),
+        arguments(-0.0, false),
+        arguments(Double.NaN, false));
+  }
+
+  @ParameterizedTest(name = "{0} should be {1}")
+  @MethodSource("booleans")
+  void shouldConvertNumberToXPathBoolean(double number, boolean bool) {
+    assertThat(new NumberView<>(number).toBoolean()).isEqualTo(bool);
+  }
 }

@@ -33,7 +33,7 @@ public final class NumberView<N extends Node> implements View<N>, Serializable {
 
   @Override
   public boolean toBoolean() {
-    return 0 != Double.compare(0.0, number);
+    return 0.0 != number && !Double.isNaN(number);
   }
 
   @Override
