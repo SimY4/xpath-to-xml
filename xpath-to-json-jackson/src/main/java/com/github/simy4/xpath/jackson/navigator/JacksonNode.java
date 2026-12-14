@@ -60,6 +60,7 @@ public final class JacksonNode implements Node {
   private JsonNode value;
   private int hint;
   private boolean attached;
+  private boolean removed;
 
   private JacksonNode(
       Kind kind,
@@ -131,6 +132,9 @@ public final class JacksonNode implements Node {
    * @return JSON value or {@code null} if the node no longer exists
    */
   public JsonNode get() {
+    if (removed) {
+      return null;
+    }
     if (Kind.ROOT == kind || !attached) {
       return value;
     }
@@ -174,6 +178,15 @@ public final class JacksonNode implements Node {
 
   boolean isAttached() {
     return attached;
+  }
+
+  /**
+   * Marks this node as removed from the document. Its value may still be in an array as another
+   * item that shares the same value instance, so a removed node must stop resolving by identity.
+   * The hash code stays the same: the node may already be in a node set.
+   */
+  void markRemoved() {
+    removed = true;
   }
 
   JsonNode value() {
@@ -221,6 +234,9 @@ public final class JacksonNode implements Node {
   }
 
   private int position() {
+    if (removed) {
+      return -1;
+    }
     final JsonNode parentValue = parent.get();
     if (null == parentValue) {
       return -1;
@@ -264,6 +280,8 @@ public final class JacksonNode implements Node {
     return Kind.ROOT != kind
         && attached
         && that.attached
+        && !removed
+        && !that.removed
         && kind == that.kind
         && attribute == that.attribute
         && Objects.equals(key, that.key)

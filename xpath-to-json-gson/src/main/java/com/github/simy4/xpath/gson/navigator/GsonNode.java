@@ -61,6 +61,7 @@ public final class GsonNode implements Node {
   private JsonElement value;
   private int hint;
   private boolean attached;
+  private boolean removed;
 
   private GsonNode(
       Kind kind,
@@ -131,6 +132,9 @@ public final class GsonNode implements Node {
    * @return JSON value or {@code null} if the node no longer exists
    */
   public JsonElement get() {
+    if (removed) {
+      return null;
+    }
     if (Kind.ROOT == kind || !attached) {
       return value;
     }
@@ -178,6 +182,15 @@ public final class GsonNode implements Node {
     return attached;
   }
 
+  /**
+   * Marks this node as removed from the document. Its value may still be in an array as another
+   * item that shares the same value instance, so a removed node must stop resolving by identity.
+   * The hash code stays the same: the node may already be in a node set.
+   */
+  void markRemoved() {
+    removed = true;
+  }
+
   JsonElement value() {
     return value;
   }
@@ -222,6 +235,9 @@ public final class GsonNode implements Node {
   }
 
   private int position() {
+    if (removed) {
+      return -1;
+    }
     final JsonElement parentValue = parent.get();
     if (null == parentValue) {
       return -1;
@@ -265,6 +281,8 @@ public final class GsonNode implements Node {
     return Kind.ROOT != kind
         && attached
         && that.attached
+        && !removed
+        && !that.removed
         && kind == that.kind
         && attribute == that.attribute
         && Objects.equals(key, that.key)

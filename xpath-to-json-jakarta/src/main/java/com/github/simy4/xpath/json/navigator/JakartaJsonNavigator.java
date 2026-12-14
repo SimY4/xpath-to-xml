@@ -211,6 +211,8 @@ public class JakartaJsonNavigator implements Navigator<JakartaJsonNode> {
     if (!node.isAttached()) {
       throw new XmlBuilderException("Unable to remove detached JSON node " + node);
     }
+    // removal below locates the value by node index hint and identity, not via the removed flag
+    node.markRemoved();
     final Object parentValue = node.getParent().get();
     if (node.isKeyed()) {
       if (!MutableJson.isObject(parentValue)) {

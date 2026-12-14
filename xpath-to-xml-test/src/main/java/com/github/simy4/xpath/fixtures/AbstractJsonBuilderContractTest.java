@@ -25,6 +25,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import javax.xml.namespace.NamespaceContext;
 import javax.xml.xpath.XPathExpressionException;
@@ -300,6 +301,18 @@ public abstract class AbstractJsonBuilderContractTest<J> {
     var built = new XmlBuilder().remove("/a").build(parse("{\"a\": [\"x\", \"y\", \"z\"]}"));
 
     assertJson(built).isEqualTo(parse("{\"a\": []}"));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(strings = {"null", "1", "true", "\"\""})
+  void shouldRemoveAllRepeatedEqualValues(String value) throws XPathExpressionException {
+    var items = value + ", " + value + ", " + value;
+
+    var built = new XmlBuilder().remove("/a").build(parse("{\"a\": [" + items + "]}"));
+    var builtRoot = new XmlBuilder().remove("/*").build(parse("[" + items + "]"));
+
+    assertJson(built).isEqualTo(parse("{\"a\": []}"));
+    assertJson(builtRoot).isEqualTo(parse("[]"));
   }
 
   @Test
