@@ -17,8 +17,7 @@ package com.github.simy4.xpath.json.spi;
 
 import com.github.simy4.xpath.XmlBuilderException;
 import com.github.simy4.xpath.json.navigator.JsonJsonNavigator;
-import com.github.simy4.xpath.json.navigator.node.JsonJsonNode;
-import com.github.simy4.xpath.json.navigator.node.JsonJsonRootNode;
+import com.github.simy4.xpath.json.navigator.JsonJsonNode;
 import com.github.simy4.xpath.navigator.Navigator;
 import com.github.simy4.xpath.spi.Effect;
 import com.github.simy4.xpath.spi.NavigatorSpi;
@@ -39,7 +38,7 @@ public class JsonJsonNavigatorSpi implements NavigatorSpi {
     if (!canHandle(json)) {
       throw new IllegalArgumentException("JSON model is not supported");
     }
-    final JsonJsonNode root = new JsonJsonRootNode(json);
+    final JsonJsonNode root = JsonJsonNode.root(json);
     final Navigator<JsonJsonNode> navigator = new JsonJsonNavigator(root);
     for (Effect effect : effects) {
       effect.perform(navigator, root);
