@@ -287,6 +287,15 @@ public abstract class AbstractJsonBuilderContractTest<J> {
   }
 
   @Test
+  void shouldSatisfyPrecedingPredicatesOnPositionalPadding() throws XPathExpressionException {
+    var builder = new XmlBuilder().put("/a[b='x'][3]");
+
+    var built = builder.build(builder.build(parse("{\"a\": {\"b\": \"x\"}}")));
+
+    assertJson(built).isEqualTo(parse("{\"a\": [{\"b\": \"x\"}, {\"b\": \"x\"}, {\"b\": \"x\"}]}"));
+  }
+
+  @Test
   void shouldRemoveAllRepeatedElements() throws XPathExpressionException {
     var built = new XmlBuilder().remove("/a").build(parse("{\"a\": [\"x\", \"y\", \"z\"]}"));
 

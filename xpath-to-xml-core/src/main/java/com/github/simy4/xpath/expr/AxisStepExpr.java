@@ -108,22 +108,21 @@ public class AxisStepExpr implements StepExpr, Serializable {
     @Override
     public NodeView<T> apply(int position) throws XmlBuilderException {
       final NodeView<T> newNode = parentNodeSupplier.apply(position);
-      if (!predicate
-          .resolve(navigator, newNode, true)
-          .visit(new PredicateVisitor<>(navigator, newNode, true))) {
+      final PredicateVisitor<T> visitor = new PredicateVisitor<>(parentNodeSupplier, newNode, true);
+      if (!predicate.resolve(navigator, newNode, true).visit(visitor)) {
         throw new XmlBuilderException("Unable to satisfy expression predicate: " + predicate);
       }
-      return newNode;
+      return visitor.result;
     }
 
     @Override
     public IterableNodeView<T> apply(NodeView<T> view) {
       final IterableNodeView<T> result;
       final boolean greedy = view.isMarked() && this.greedy;
-      final PredicateVisitor<T> visitor = new PredicateVisitor<>(navigator, view, greedy);
+      final PredicateVisitor<T> visitor = new PredicateVisitor<>(parentNodeSupplier, view, greedy);
       if (predicate.resolve(navigator, view, greedy).visit(visitor)) {
         resolved = true;
-        result = view;
+        result = visitor.result;
       } else if (greedy) {
         throw new XmlBuilderException("Unable to satisfy expression predicate: " + predicate);
       } else if (!view.hasNext() && !resolved && this.greedy) {
@@ -139,32 +138,39 @@ public class AxisStepExpr implements StepExpr, Serializable {
   private static final class PredicateVisitor<T extends Node>
       extends AbstractViewVisitor<T, Boolean> {
 
-    private final Navigator<T> navigator;
+    private final IntFunction<NodeView<T>> nodeSupplier;
     private final NodeView<T> view;
     private final boolean greedy;
     private boolean positional;
+    private NodeView<T> result;
 
-    PredicateVisitor(Navigator<T> navigator, NodeView<T> view, boolean greedy) {
-      this.navigator = navigator;
+    PredicateVisitor(IntFunction<NodeView<T>> nodeSupplier, NodeView<T> view, boolean greedy) {
+      this.nodeSupplier = nodeSupplier;
       this.view = view;
       this.greedy = greedy;
+      this.result = view;
     }
 
+    /**
+     * Matches node position. When greedy and the position is past the given node, creates the
+     * missing nodes with the same supplier, so each one satisfies preceding predicates too. The
+     * last of them becomes the result.
+     */
     @Override
     public Boolean visit(NumberView<T> numberView) throws XmlBuilderException {
       positional = true;
       final double number = numberView.toNumber();
-      if (0 == Double.compare(number, view.getPosition())) {
+      final int position = view.getPosition();
+      if (0 == Double.compare(number, position)) {
         view.mark();
         return true;
-      } else if (greedy && number > view.getPosition()) {
-        final T nodeToCopy = view.getNode();
-        final T parent = navigator.parentOf(nodeToCopy);
-        long numberOfNodesToCreate = (long) number - view.getPosition();
-        do {
-          final T copy = navigator.createElement(parent, nodeToCopy.getName());
-          navigator.appendPrev(nodeToCopy, copy);
-        } while (--numberOfNodesToCreate > 0);
+      } else if (greedy
+          && number > position
+          && number < Integer.MAX_VALUE
+          && number == Math.rint(number)) {
+        for (int i = position + 1; i <= (int) number; i++) {
+          result = nodeSupplier.apply(i);
+        }
         return true;
       } else {
         return false;

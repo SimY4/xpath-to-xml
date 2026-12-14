@@ -279,25 +279,62 @@ class AxisStepExprTest extends Assertions {
   }
 
   @Test
-  @DisplayName(
-      "When greedy context, falsy predicate and new node should prepend missing nodes and return true")
-  void shouldPrependMissingNodesAndReturnTrueOnGreedyFalsePredicateAndNewNode() {
+  @DisplayName("When greedy context and position is past new node should create missing nodes")
+  void shouldCreateMissingNodesWhenGreedyPositionIsPastNewNode() {
     // given
-    TestNode resolved = node("node");
-    TestNode parent = node("parent");
     when(axisResolver.resolveAxis(any(), any(), anyBoolean()))
-        .thenReturn(new NodeView<>(resolved, 1));
-    when(navigator.parentOf(resolved)).thenReturn(parent);
-    when(navigator.createElement(parent, new QName("node"))).thenReturn(node("node"));
+        .thenReturn(new NodeView<>(node("node"), 1));
     stepExpr = new AxisStepExpr(axisResolver, singletonList(new NumberExpr(3.0)));
 
     // when
-    var result = stepExpr.resolve(navigator, new NodeView<>(node("node")), true).toBoolean();
+    var result = stepExpr.resolve(navigator, parentNode, true);
 
     // then
-    assertThat(result).isEqualTo(true);
-    verify(navigator, times(2)).createElement(parent, new QName("node"));
-    verify(navigator, times(2)).appendPrev(resolved, node("node"));
+    assertThatIterable(result).isNotEmpty();
+    var inOrder = inOrder(axisResolver);
+    inOrder.verify(axisResolver).createAxisNode(navigator, parentNode, 2);
+    inOrder.verify(axisResolver).createAxisNode(navigator, parentNode, 3);
+    verify(axisResolver, times(2)).createAxisNode(any(), any(), anyInt());
+  }
+
+  @Test
+  @DisplayName("When creating missing nodes should satisfy preceding predicates on each of them")
+  void shouldSatisfyPrecedingPredicatesOnMissingNodes() {
+    // given
+    when(axisResolver.resolveAxis(any(), any(), anyBoolean()))
+        .thenReturn(new NodeView<>(node("node")));
+    when(predicate1.resolve(any(), any(), anyBoolean())).thenReturn(BooleanView.of(true));
+    stepExpr = new AxisStepExpr(axisResolver, asList(predicate1, new NumberExpr(3.0)));
+
+    // when
+    var result = stepExpr.resolve(navigator, parentNode, true);
+
+    // then
+    assertThatIterable(result).isNotEmpty();
+    verify(predicate1, times(2)).resolve(eq(navigator), predicate1ViewCaptor.capture(), eq(true));
+    assertThat(predicate1ViewCaptor.getAllValues())
+        .extracting(NodeView::getPosition)
+        .containsExactly(2, 3);
+  }
+
+  @ParameterizedTest(name = "position {0}")
+  @MethodSource("unreachablePositions")
+  @DisplayName("When position can never match should not create missing nodes")
+  void shouldNotCreateMissingNodesWhenPositionCanNeverMatch(double position) {
+    // given
+    when(axisResolver.resolveAxis(any(), any(), anyBoolean()))
+        .thenReturn(new NodeView<>(node("node"), 1));
+    stepExpr = new AxisStepExpr(axisResolver, singletonList(new NumberExpr(position)));
+
+    // when
+    assertThatThrownBy(() -> stepExpr.resolve(navigator, parentNode, true).toBoolean())
+        .isInstanceOf(XmlBuilderException.class);
+    verify(axisResolver, never()).createAxisNode(any(), any(), anyInt());
+  }
+
+  static Stream<Arguments> unreachablePositions() {
+    return Stream.of(
+        arguments(2.5), arguments(Double.POSITIVE_INFINITY), arguments((double) Integer.MAX_VALUE));
   }
 
   @Test

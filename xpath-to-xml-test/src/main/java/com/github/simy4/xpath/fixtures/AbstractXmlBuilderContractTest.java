@@ -355,6 +355,24 @@ public abstract class AbstractXmlBuilderContractTest<D> {
   }
 
   @Test
+  void shouldCreatePositionalPrecedingSiblingFartherThanExistingOnes()
+      throws XPathExpressionException {
+    var built =
+        new XmlBuilder().put("/r/c/preceding-sibling::b[3]", "x").build(parse("<r><b/><c/></r>"));
+
+    assertXml(built).isEqualTo(canonical("<r><b>x</b><b/><b/><c/></r>"));
+  }
+
+  @Test
+  void shouldSatisfyPrecedingPredicatesOnPositionalPadding() throws XPathExpressionException {
+    var builder = new XmlBuilder().put("/r/a[@type='x'][3]");
+
+    var built = builder.build(builder.build(parse("<r><a type=\"x\"/></r>")));
+
+    assertXml(built).isEqualTo(canonical("<r><a type=\"x\"/><a type=\"x\"/><a type=\"x\"/></r>"));
+  }
+
+  @Test
   void shouldNotFindSiblingsOfAttribute() throws XPathExpressionException {
     var xml = "<r id=\"1\"><a/><b/></r>";
 
