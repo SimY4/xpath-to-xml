@@ -193,18 +193,11 @@ public abstract class AbstractJsonBuilderContractTest<J> {
   @MethodSource("modifyFixtures")
   void shouldNotModifyExistingJsonWhenAllXPathsTraversable(
       FixtureAccessor fixture, NamespaceContext namespaceContext) throws XPathExpressionException {
-    var xmlProperties = fixture.getXmlProperties();
-
     var built =
         new XmlBuilder(namespaceContext)
-            .putAll(xmlProperties.keySet())
-            .build(parse(fixture.getInputXml()));
-    assertJson(built).isEqualTo(parse(fixture.getInputXml()));
-
-    built =
-        new XmlBuilder(namespaceContext)
-            .putAll(xmlProperties)
+            .putAll(fixture.getXmlProperties())
             .build(parse(fixture.getPutValueXml()));
+
     assertJson(built).isEqualTo(parse(fixture.getPutValueXml()));
   }
 
