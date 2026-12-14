@@ -45,24 +45,19 @@ class ScalaXmlNavigator(override val root: Root) extends Navigator[ScalaXmlNode]
   def appendPrev(node: ScalaXmlNode, prepend: ScalaXmlNode): Unit =
     (node, prepend) match {
       case (e: Element, p: Element) =>
-        val parent     = e.parent.getOrElse(throw new XmlBuilderException("Unable to prepend to detached node"))
-        val idx        = e.index
-        val parentNode = parent.node
-        parent.node = parentNode.copy(child = parentNode.child.patch(idx, Seq(p.node, e.node), 1))
-        e.index += 1
+        val parent = siblingParent(e)
+        val idx    = e.position
+        parent.node = parent.node.copy(child = parent.node.child.patch(idx, Seq(p.node), 0))
+        e.index = idx + 1
+        p.index = idx
         p.parent = Some(parent)
       case _ =>
         throw new XmlBuilderException(s"Unable to prepend to ${node.toString}")
     }
+
   @throws[XmlBuilderException]("If unable to append child element for given node")
   def appendChild(parent: ScalaXmlNode, node: ScalaXmlNode): Unit =
     (parent, node) match {
-      case (parent: Root, elem: Element) =>
-        val node  = parent.node
-        val child = node.child
-        parent.node = node.copy(child = child :+ elem.node)
-        elem.index = child.size
-        elem.parent = Some(parent)
       case (parent: Element, elem: Element) =>
         val node  = parent.node
         val child = node.child
@@ -72,43 +67,45 @@ class ScalaXmlNavigator(override val root: Root) extends Navigator[ScalaXmlNode]
       case (parent: Element, attr: Attribute) =>
         parent.node = parent.node % attr.node
         attr.parent = Some(parent)
+      case (_: Root, _: Element) =>
+        throw new XmlBuilderException(s"Unable to append ${node.toString}. Root element already exist")
       case _ =>
         throw new XmlBuilderException(s"Unable to append child ${node.toString}")
     }
+
   @throws[XmlBuilderException]("If unable to append next element for given node")
   def appendNext(node: ScalaXmlNode, append: ScalaXmlNode): Unit =
     (node, append) match {
       case (e: Element, a: Element) =>
-        val parent     = e.parent.getOrElse(throw new XmlBuilderException("Unable to append to detached node"))
-        val idx        = e.index
-        val parentNode = parent.node
-        parent.node = parentNode.copy(child = parentNode.child.patch(idx, Seq(e.node, a.node), 1))
-        e.index += 1
+        val parent = siblingParent(e)
+        val idx    = e.position
+        parent.node = parent.node.copy(child = parent.node.child.patch(idx + 1, Seq(a.node), 0))
+        e.index = idx
+        a.index = idx + 1
         a.parent = Some(parent)
       case _ =>
         throw new XmlBuilderException(s"Unable to append to ${node.toString}")
     }
-  @SuppressWarnings(Array("org.wartremover.warts.IsInstanceOf"))
+
   @throws[XmlBuilderException]("If unable to set text to given node")
   def setText(node: ScalaXmlNode, text: String): Unit =
     node match {
       case e: Element =>
-        val elem = e.node
-        e.node = elem.copy(child = elem.child.filterNot(_.isInstanceOf[Text]) :+ Text(text))
+        e.node = e.node.copy(child = Text(text) :: Nil)
       case a: Attribute =>
         val attr = a.node
         a.node = XmlAttribute(Option(attr.pre), attr.key, Text(text), Null)
       case _ =>
         throw new XmlBuilderException(s"Unable to set text to ${node.toString}")
     }
+
   @throws[XmlBuilderException]("If unable to remove given node")
   def remove(node: ScalaXmlNode): Unit =
     node match {
       case e: Element =>
-        val idx        = e.index
-        val parent     = e.parent.getOrElse(throw new XmlBuilderException("Unable to remove detached node"))
-        val parentNode = parent.node
-        parent.node = parentNode.copy(child = parentNode.child.patch(idx, Nil, 1))
+        val parent = siblingParent(e)
+        val idx    = e.position
+        parent.node = parent.node.copy(child = parent.node.child.patch(idx, Nil, 1))
       case a: Attribute =>
         val toDelete   = a.node
         val parent     = a.parent.getOrElse(throw new XmlBuilderException("Unable to remove detached node"))
@@ -120,5 +117,17 @@ class ScalaXmlNavigator(override val root: Root) extends Navigator[ScalaXmlNode]
         parent.node = parentNode.copy(attributes = newAttr)
       case _ =>
         throw new XmlBuilderException(s"Unable to remove node ${node.toString}")
+    }
+
+  /**
+   * Parent element of given element. Root element has no siblings and can't be removed: scala XML has no empty
+   * documents.
+   */
+  @throws[XmlBuilderException]("If given element is a root or detached element")
+  private def siblingParent(e: Element): ScalaXmlNode { type N = Elem } =
+    e.parent match {
+      case Some(_: Root) => throw new XmlBuilderException(s"Unable to modify siblings of root element ${e.toString}")
+      case Some(parent)  => parent
+      case None => throw new XmlBuilderException(s"Unable to modify siblings of detached element ${e.toString}")
     }
 }

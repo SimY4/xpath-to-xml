@@ -31,6 +31,7 @@ dependencies {
 
     testImplementation project(':xpath-to-xml-test')
     testImplementation libs.bundles.scalatest
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
 }
 
 spotless {
@@ -52,6 +53,6 @@ scala {
 
 test {
     useJUnitPlatform {
-        includeEngines 'scalatest'
+        includeEngines 'scalatest', 'junit-jupiter'
     }
 }

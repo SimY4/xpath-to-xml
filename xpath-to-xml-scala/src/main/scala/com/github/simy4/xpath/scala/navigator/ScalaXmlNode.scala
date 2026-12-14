@@ -17,7 +17,7 @@ package com.github.simy4.xpath
 package scala.navigator
 
 import navigator.Node
-import xml.{ Attribute => XmlAttribute, Elem, Text }
+import xml.{ Attribute => XmlAttribute, Elem }
 
 import javax.xml.namespace.QName
 
@@ -38,17 +38,34 @@ sealed trait ScalaXmlNode extends Node with Product with Serializable {
   override def toString: String = node.toString
 }
 
+/**
+ * Document root. Hash code doesn't depend on the root element, since it changes as the document is modified.
+ */
 @SerialVersionUID(1L)
 @SuppressWarnings(Array("org.wartremover.warts.Var"))
 final case class Root(var node: Elem) extends ScalaXmlNode {
   type N = Elem
   def getName: QName                = new QName(Node.DOCUMENT)
-  def getText: String               = ""
+  def getText: String               = node.text
   def parent: None.type             = None
   def elements: Iterable[Element]   = Element(node)(Some(this)) :: Nil
   def attributes: Iterable[Nothing] = Nil
+
+  override def equals(o: Any): Boolean = o match {
+    case that: Root => (this eq that) || node == that.node
+    case _          => false
+  }
+  override def hashCode: Int = Node.DOCUMENT.hashCode
 }
 
+/**
+ * Child element of a root or another element.
+ *
+ * Index is a hint to the element position in its parent children: siblings inserted or removed through other wrappers
+ * shift it, so it is resolved again by element identity before use. Elements are equal when they are at the same
+ * position of the same parent. Hash code doesn't depend on position or content, since both change as the document is
+ * modified.
+ */
 @SerialVersionUID(1L)
 @SuppressWarnings(Array("org.wartremover.warts.Var", "org.wartremover.warts.DefaultArguments"))
 final private[navigator] case class Element(
@@ -62,7 +79,7 @@ final private[navigator] case class Element(
     if (null != node.prefix) new QName(node.namespace, node.label, node.prefix)
     else new QName(node.label)
   }
-  def getText: String = node.child.collect { case Text(t) => t }.mkString
+  def getText: String = _node.text
   @SuppressWarnings(Array("org.wartremover.warts.Any"))
   def elements: Iterable[Element] =
     _node.child.view.zipWithIndex.collect { case (e: Elem, i) => Element(e, i)(Some(this)) }
@@ -72,15 +89,51 @@ final private[navigator] case class Element(
   @SuppressWarnings(Array("org.wartremover.warts.Throw"))
   @throws[XmlBuilderException]("If setting an element to detached node")
   private[navigator] def node_=(elem: Elem): Unit = {
-    val parent     = this.parent.getOrElse(throw new XmlBuilderException("Unable to set element to detached node"))
-    val parentNode = parent.node
-    parent.node =
-      if (parentNode eq _node) elem
-      else parentNode.copy(child = parentNode.child.updated(index, elem))
+    val parent = this.parent.getOrElse(throw new XmlBuilderException("Unable to set element to detached node"))
+    parent match {
+      case root: Root => root.node = elem
+      case _          =>
+        val parentNode = parent.node
+        parent.node = parentNode.copy(child = parentNode.child.updated(position, elem))
+    }
     _node = elem
   }
+
+  /**
+   * Current position of this element in its parent children.
+   */
+  @SuppressWarnings(Array("org.wartremover.warts.Throw"))
+  @throws[XmlBuilderException]("If element is no longer a child of its parent")
+  private[navigator] def position: Int = {
+    val position = currentIndex
+    if (position < 0) throw new XmlBuilderException(s"Element ${_node.toString} is detached from its parent")
+    position
+  }
+
+  private def currentIndex: Int =
+    parent match {
+      case Some(_: Root) | None => index
+      case Some(parent)         =>
+        val children = parent.node.child
+        if (index < children.size && (children(index) eq _node)) index
+        else {
+          val found = children.indexWhere(_ eq _node)
+          if (found >= 0) index = found
+          found
+        }
+    }
+
+  override def equals(o: Any): Boolean = o match {
+    case that: Element =>
+      (this eq that) || (_node.label == that._node.label && parent == that.parent && currentIndex == that.currentIndex)
+    case _ => false
+  }
+  override def hashCode: Int = 31 * parent.hashCode + _node.label.hashCode
 }
 
+/**
+ * Attribute of an element. Attributes are equal when they have the same key on the same element.
+ */
 @SerialVersionUID(1L)
 @SuppressWarnings(Array("org.wartremover.warts.Var", "org.wartremover.warts.DefaultArguments"))
 final private[navigator] case class Attribute(
@@ -106,4 +159,11 @@ final private[navigator] case class Attribute(
     parent.node = parent.node % attr
     this.attr = attr
   }
+
+  override def equals(o: Any): Boolean = o match {
+    case that: Attribute =>
+      (this eq that) || (attr.key == that.attr.key && attr.pre == that.attr.pre && parent == that.parent)
+    case _ => false
+  }
+  override def hashCode: Int = 31 * parent.hashCode + attr.key.hashCode
 }

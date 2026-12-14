@@ -37,7 +37,7 @@ class ScalaXmlNodeSpec extends AnyFunSpec {
     }
 
     it("should return document name")(assert((root.getName: @noinline) === new QName(Node.DOCUMENT)))
-    it("should return empty text")(assert((root.getText: @noinline) === ""))
+    it("should return root element text")(assert((root.getText: @noinline) === "text"))
     it("should return root element when elements accessed") {
       assert(root.elements === List(Element(xml)(Some(root))))
     }
