@@ -27,6 +27,7 @@ import org.w3c.dom.Node;
 import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
 
+import java.util.Collections;
 import java.util.stream.IntStream;
 
 public final class DomNavigator implements Navigator<DomNode> {
@@ -61,10 +62,27 @@ public final class DomNavigator implements Navigator<DomNode> {
   @Override
   public Iterable<DomNode> attributesOf(DomNode parent) {
     final NamedNodeMap attributes = parent.getNode().getAttributes();
+    if (null == attributes) {
+      return Collections.emptyList();
+    }
     return () ->
         IntStream.range(0, attributes.getLength())
-            .mapToObj(i -> new DomNode(attributes.item(i)))
+            .mapToObj(attributes::item)
+            .filter(attr -> !isNamespaceDeclaration(attr))
+            .map(DomNode::new)
             .iterator();
+  }
+
+  private static boolean isNamespaceDeclaration(Node attr) {
+    if (XMLConstants.XMLNS_ATTRIBUTE_NS_URI.equals(attr.getNamespaceURI())) {
+      return true;
+    }
+    // namespace unaware DOM keeps namespace declarations as plain attributes
+    final String name = attr.getNodeName();
+    return null == attr.getLocalName()
+        && null != name
+        && (XMLConstants.XMLNS_ATTRIBUTE.equals(name)
+            || name.startsWith(XMLConstants.XMLNS_ATTRIBUTE + ':'));
   }
 
   @Override
@@ -101,6 +119,9 @@ public final class DomNavigator implements Navigator<DomNode> {
 
   @Override
   public void setText(DomNode node, String text) {
+    if (Node.DOCUMENT_NODE == node.getNode().getNodeType()) {
+      throw new XmlBuilderException("Unable to set text content to a document node " + node);
+    }
     try {
       node.getNode().setTextContent(text);
     } catch (DOMException de) {
@@ -140,7 +161,7 @@ public final class DomNavigator implements Navigator<DomNode> {
     }
     final Node parent = refNode.getParentNode();
     if (null == parent) {
-      throw new XmlBuilderException("Unable to prepend - no parent found of " + refNode);
+      throw new XmlBuilderException("Unable to append - no parent found of " + refNode);
     }
     try {
       final Node nextNode = refNode.getNextSibling();
