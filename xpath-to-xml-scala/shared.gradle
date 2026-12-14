@@ -18,6 +18,11 @@ configurations.configureEach {
     }
 }
 
+tasks.named('jar') {
+    // module-info.class is generated from this file, but nothing else makes the jar depend on it
+    inputs.file({ file(moduleConfig.moduleInfoPath) }).withPropertyName('moduleInfo')
+}
+
 dependencyLocking {
     lockFile = file("gradle-${scalaCompiler}.lockfile")
 }
