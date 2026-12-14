@@ -41,7 +41,7 @@ public class NotEqualsExpr extends AbstractOperationExpr {
   public <N extends Node> View<N> resolve(
       Navigator<N> navigator, View<N> left, View<N> right, boolean greedy)
       throws XmlBuilderException {
-    boolean ne = 0 != left.compareTo(right);
+    boolean ne = Comparisons.notEqual(left, right);
     if (!ne && greedy) {
       ne = left.visit(new NotEqualsVisitor<>(navigator, right));
     }

@@ -39,7 +39,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.stream.Stream;
 
 import static com.github.simy4.xpath.util.TestNode.node;
-import static com.github.simy4.xpath.view.NodeSetView.empty;
 import static org.assertj.core.api.Assumptions.assumeThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.ArgumentMatchers.any;
@@ -69,8 +68,7 @@ class NotEqualsExprTest extends AbstractOperationExprTest {
         new LiteralView<>("literal"),
         new NumberView<>(10.0),
         new NodeView<>(node("node")),
-        BooleanView.of(false),
-        empty());
+        BooleanView.of(false));
   }
 
   static Stream<Arguments> notEqualPairs() {

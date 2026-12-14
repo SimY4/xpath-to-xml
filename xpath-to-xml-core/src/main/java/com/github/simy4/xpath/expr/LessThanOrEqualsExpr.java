@@ -33,7 +33,7 @@ public class LessThanOrEqualsExpr extends AbstractOperationExpr {
   public <N extends Node> View<N> resolve(
       Navigator<N> navigator, View<N> left, View<N> right, boolean greedy)
       throws XmlBuilderException {
-    boolean le = 0 >= Double.compare(left.toNumber(), right.toNumber());
+    boolean le = Comparisons.relate(left, right, (l, r) -> l <= r);
     if (!le && greedy) {
       le = left.visit(new EqualsExpr.EqualsVisitor<>(navigator, right));
     }

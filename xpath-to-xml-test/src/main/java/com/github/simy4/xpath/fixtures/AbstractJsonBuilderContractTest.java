@@ -232,6 +232,21 @@ public abstract class AbstractJsonBuilderContractTest<J> {
   }
 
   @Test
+  void shouldMatchPredicateWhenAnyNodeMatches() throws XPathExpressionException {
+    var json = "{\"r\": {\"a\": [\"x\", \"y\", 2]}}";
+
+    var built =
+        new XmlBuilder()
+            .put("/r[a='y']/@found", "yes")
+            .put("/r[a>1]/@greater", "yes")
+            .build(parse(json));
+
+    assertJson(built)
+        .isEqualTo(
+            parse("{\"r\": {\"a\": [\"x\", \"y\", 2], \"found\": \"yes\", \"greater\": \"yes\"}}"));
+  }
+
+  @Test
   void shouldReadNullAsEmptyText() throws XPathExpressionException {
     var built =
         new XmlBuilder().put("/p[@v='']/@found", "yes").build(parse("{\"p\": {\"v\": null}}"));

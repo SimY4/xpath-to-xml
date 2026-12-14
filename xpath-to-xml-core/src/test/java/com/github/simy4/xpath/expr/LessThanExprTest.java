@@ -20,6 +20,7 @@ import com.github.simy4.xpath.navigator.Navigator;
 import com.github.simy4.xpath.navigator.Node;
 import com.github.simy4.xpath.util.TestNode;
 import com.github.simy4.xpath.view.BooleanView;
+import com.github.simy4.xpath.view.IterableNodeView;
 import com.github.simy4.xpath.view.LiteralView;
 import com.github.simy4.xpath.view.NodeSetView;
 import com.github.simy4.xpath.view.NodeView;
@@ -65,7 +66,13 @@ class LessThanExprTest extends AbstractOperationExprTest {
   }
 
   static Stream<Arguments> lessThan() {
-    return lesser().flatMap(l -> greater().map(g -> arguments(l, g)));
+    // node-sets are compared to booleans as booleans
+    return lesser()
+        .flatMap(
+            l ->
+                greater()
+                    .filter(g -> !(l instanceof BooleanView && g instanceof IterableNodeView))
+                    .map(g -> arguments(l, g)));
   }
 
   static Stream<Arguments> equals() {

@@ -255,6 +255,18 @@ public abstract class AbstractXmlBuilderContractTest<D> {
   }
 
   @Test
+  void shouldMatchPredicateWhenAnyNodeMatches() throws XPathExpressionException {
+    var built =
+        new XmlBuilder()
+            .put("/r[a='y']/@found", "yes")
+            .put("/r[a>1]/@greater", "yes")
+            .build(parse("<r><a>x</a><a>y</a><a>2</a></r>"));
+
+    assertXml(built)
+        .isEqualTo(canonical("<r found=\"yes\" greater=\"yes\"><a>x</a><a>y</a><a>2</a></r>"));
+  }
+
+  @Test
   void shouldReadEmptyElementAsEmptyText() throws XPathExpressionException {
     var built = new XmlBuilder().put("/p[v='']/@found", "yes").build(parse("<p><v/></p>"));
 
@@ -306,7 +318,7 @@ public abstract class AbstractXmlBuilderContractTest<D> {
 
   @Test
   void shouldNotMatchNamespaceDeclarationsAsAttributes() throws XPathExpressionException {
-    var xml = "<root xmlns:my=\"" + MY_NS + "\"><child/></root>";
+    var xml = "<root a=\"1\" xmlns:my=\"" + MY_NS + "\"><child/></root>";
 
     var built = new XmlBuilder().remove("/root/child[../@*='" + MY_NS + "']").build(parse(xml));
 
