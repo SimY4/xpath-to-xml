@@ -120,7 +120,7 @@ public final class XomNavigator implements Navigator<XomNode> {
       throw new XmlBuilderException("Unable to append - no parent found of " + node);
     }
     try {
-      parent.appendChild(nodeToAppend);
+      parent.insertChild(nodeToAppend, parent.indexOf(wrappedNode) + 1);
     } catch (IllegalAddException iae) {
       throw new XmlBuilderException("Unable to append an copied element to " + parent, iae);
     }
@@ -128,6 +128,9 @@ public final class XomNavigator implements Navigator<XomNode> {
 
   @Override
   public void remove(XomNode node) throws XmlBuilderException {
+    if (node.getNode() instanceof Document) {
+      throw new XmlBuilderException("Unable to remove document node " + node);
+    }
     try {
       node.getNode().detach();
     } catch (XMLException xe) {

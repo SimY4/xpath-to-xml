@@ -21,7 +21,6 @@ import nu.xom.Element;
 import nu.xom.Elements;
 import nu.xom.IllegalAddException;
 import nu.xom.Node;
-import nu.xom.Text;
 
 import javax.xml.namespace.QName;
 
@@ -81,13 +80,7 @@ public final class XomElement extends AbstractXomNode<Element> {
   @Override
   public void setText(String text) throws XmlBuilderException {
     try {
-      for (int i = 0; i < getNode().getChildCount(); i++) {
-        final Node child = getNode().getChild(i);
-        if (child instanceof Text) {
-          ((Text) child).setValue(text);
-          return;
-        }
-      }
+      getNode().removeChildren();
       getNode().appendChild(text);
     } catch (IllegalAddException iae) {
       throw new XmlBuilderException("Unable to set value to " + getNode(), iae);
