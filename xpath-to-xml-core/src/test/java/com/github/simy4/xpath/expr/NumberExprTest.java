@@ -46,6 +46,6 @@ class NumberExprTest {
 
   @Test
   void testToString() {
-    assertThat(numberExpr).hasToString("3.0");
+    assertThat(numberExpr).hasToString("3");
   }
 }

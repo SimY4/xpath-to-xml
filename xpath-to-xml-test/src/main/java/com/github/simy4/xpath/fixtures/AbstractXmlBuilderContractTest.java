@@ -267,6 +267,13 @@ public abstract class AbstractXmlBuilderContractTest<D> {
   }
 
   @Test
+  void shouldWriteNumbersAsXPathStrings() throws XPathExpressionException {
+    var built = new XmlBuilder().put("/r/x[a=10][b=2.5][c=-0]").build(parse("<r/>"));
+
+    assertXml(built).isEqualTo(canonical("<r><x><a>10</a><b>2.5</b><c>0</c></x></r>"));
+  }
+
+  @Test
   void shouldReadEmptyElementAsEmptyText() throws XPathExpressionException {
     var built = new XmlBuilder().put("/p[v='']/@found", "yes").build(parse("<p><v/></p>"));
 

@@ -19,6 +19,7 @@ import com.github.simy4.xpath.XmlBuilderException;
 import com.github.simy4.xpath.navigator.Node;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 public final class NumberView<N extends Node> implements View<N>, Serializable {
 
@@ -42,7 +43,11 @@ public final class NumberView<N extends Node> implements View<N>, Serializable {
 
   @Override
   public String toString() {
-    return Double.toString(number);
+    if (Double.isNaN(number) || Double.isInfinite(number)) {
+      return Double.toString(number);
+    }
+    // XPath number to string: no exponent, no trailing fraction zeros, negative zero is "0"
+    return 0.0 == number ? "0" : BigDecimal.valueOf(number).stripTrailingZeros().toPlainString();
   }
 
   @Override
