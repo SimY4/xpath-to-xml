@@ -39,7 +39,7 @@ public final class JDomDocument extends AbstractJDomNode<Document> {
   @Override
   public String getText() {
     final Document wrappedNode = getNode();
-    return wrappedNode.hasRootElement() ? wrappedNode.getRootElement().getText() : "";
+    return wrappedNode.hasRootElement() ? wrappedNode.getRootElement().getValue() : "";
   }
 
   @Override

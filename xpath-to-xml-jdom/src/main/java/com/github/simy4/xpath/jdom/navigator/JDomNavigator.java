@@ -22,18 +22,11 @@ import com.github.simy4.xpath.jdom.navigator.node.JDomElement;
 import com.github.simy4.xpath.jdom.navigator.node.JDomNode;
 import com.github.simy4.xpath.navigator.Navigator;
 import org.jdom2.Attribute;
-import org.jdom2.Content;
 import org.jdom2.Element;
-import org.jdom2.IllegalAddException;
 import org.jdom2.Namespace;
-import org.jdom2.Text;
-import org.jdom2.filter.Filter;
-import org.jdom2.filter.Filters;
 
 import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
-
-import java.util.List;
 
 public final class JDomNavigator implements Navigator<JDomNode> {
 
@@ -143,17 +136,8 @@ public final class JDomNavigator implements Navigator<JDomNode> {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public void visit(JDomElement element) {
-      final Element wrappedNode = element.getNode();
-      try {
-        final Filter<Content> filter = (Filter<Content>) Filters.text().negate();
-        final List<Content> content = wrappedNode.getContent(filter);
-        wrappedNode.setContent(content);
-        wrappedNode.addContent(new Text(text));
-      } catch (IllegalAddException iae) {
-        throw new XmlBuilderException("Unable to set value to " + wrappedNode, iae);
-      }
+      element.getNode().setText(text);
     }
   }
 }

@@ -16,6 +16,7 @@
 package com.github.simy4.xpath.jdom.navigator.node;
 
 import com.github.simy4.xpath.XmlBuilderException;
+import org.jdom2.Document;
 import org.jdom2.Element;
 import org.jdom2.IllegalAddException;
 import org.jdom2.Parent;
@@ -39,7 +40,7 @@ public final class JDomElement extends AbstractJDomNode<Element> {
 
   @Override
   public String getText() {
-    return getNode().getText();
+    return getNode().getValue();
   }
 
   @Override
@@ -48,13 +49,15 @@ public final class JDomElement extends AbstractJDomNode<Element> {
   }
 
   @Override
-  @SuppressWarnings("ReferenceEquality")
   public JDomNode getParent() {
-    final Element node = getNode();
-    final Parent parent = node.getParent();
-    return null == parent
-        ? node.getDocument().getRootElement() == node ? getRoot() : null
-        : new JDomElement((Element) parent);
+    final Parent parent = getNode().getParent();
+    if (parent instanceof Element) {
+      return new JDomElement((Element) parent);
+    } else if (parent instanceof Document) {
+      return new JDomDocument((Document) parent);
+    } else {
+      return null;
+    }
   }
 
   @Override
@@ -114,9 +117,11 @@ public final class JDomElement extends AbstractJDomNode<Element> {
       if (null == parent) {
         throw new XmlBuilderException("Unable to prepend - no parent found of " + this.element);
       }
-      final Element node = element.getNode();
-      final int prependIndex = parent.indexOf(this.element);
-      parent.addContent(prependIndex, node);
+      try {
+        parent.addContent(parent.indexOf(this.element), element.getNode());
+      } catch (IllegalAddException iae) {
+        throw new XmlBuilderException("Unable to prepend element to " + parent, iae);
+      }
     }
   }
 
@@ -174,7 +179,11 @@ public final class JDomElement extends AbstractJDomNode<Element> {
       if (null == parent) {
         throw new XmlBuilderException("Unable to append - no parent found of " + this.element);
       }
-      parent.addContent(element.getNode());
+      try {
+        parent.addContent(parent.indexOf(this.element) + 1, element.getNode());
+      } catch (IllegalAddException iae) {
+        throw new XmlBuilderException("Unable to append element to " + parent, iae);
+      }
     }
   }
 }
