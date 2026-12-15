@@ -19,7 +19,7 @@ Convenient utility to build XML models by evaluating XPath expressions.
 ## Additionally supported models
 
  - [Gson](https://github.com/google/gson)
- - [Jackson](https://github.com/FasterXML/jackson)
+ - [Jackson](https://github.com/FasterXML/jackson) 2 and 3
  - [jakarta.json](https://jakarta.ee/learn/docs/jakartaee-tutorial/current/web/jsonp/jsonp.html)
  - [org.json](https://github.com/stleary/JSON-java)
 

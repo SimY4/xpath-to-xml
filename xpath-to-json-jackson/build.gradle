@@ -5,10 +5,15 @@ description = 'Convenient utility to build Jackson models by evaluating XPath ex
 dependencies {
     api project(':xpath-to-xml-core')
 
-    implementation libs.jackson.databind
+    // users bring either Jackson 2 or Jackson 3
+    compileOnly libs.jackson.databind
+    compileOnly libs.jackson3.databind
 
     testImplementation project(':xpath-to-xml-test')
+    testImplementation libs.jackson.databind
     testImplementation libs.jackson.dataformat.yaml
+    testImplementation libs.jackson3.databind
+    testImplementation libs.jackson3.dataformat.yaml
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation libs.assertj
 }

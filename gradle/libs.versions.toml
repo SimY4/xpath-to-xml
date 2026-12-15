@@ -1,6 +1,7 @@
 [versions]
 errorprone = '2.31.0'
 jackson = '2.23.0'
+jackson3 = '3.3.1'
 
 [plugins]
 errorprone = 'net.ltgt.errorprone:5.2.0'
@@ -18,6 +19,8 @@ errorprone = { module = 'com.google.errorprone:error_prone_core', version.ref = 
 gson = 'com.google.code.gson:gson:2.15.0'
 jackson-databind = { module = 'com.fasterxml.jackson.core:jackson-databind', version.ref = 'jackson' }
 jackson-dataformat-yaml = { module = 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml', version.ref = 'jackson' }
+jackson3-databind = { module = 'tools.jackson.core:jackson-databind', version.ref = 'jackson3' }
+jackson3-dataformat-yaml = { module = 'tools.jackson.dataformat:jackson-dataformat-yaml', version.ref = 'jackson3' }
 jaxen = 'jaxen:jaxen:2.1.0'
 jdom2 = 'org.jdom:jdom2:2.0.6.1'
 json = 'org.json:json:20260814'

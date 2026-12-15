@@ -23,12 +23,20 @@ import com.github.simy4.xpath.navigator.Navigator;
 import com.github.simy4.xpath.spi.Effect;
 import com.github.simy4.xpath.spi.NavigatorSpi;
 
-/** Gson model navigator extension SPI. */
+/**
+ * Jackson 2 model navigator extension SPI.
+ *
+ * <p>This module supports Jackson 2 and Jackson 3, and users bring either of them. This SPI is
+ * loaded together with every other one, so it must not fail when Jackson 2 is missing: it handles
+ * no values then.
+ */
 public class JacksonNavigatorSpi implements NavigatorSpi {
+
+  private static final boolean JACKSON_PRESENT = isJacksonPresent();
 
   @Override
   public boolean canHandle(Object o) {
-    return o instanceof JsonNode;
+    return JACKSON_PRESENT && o instanceof JsonNode;
   }
 
   @Override
@@ -43,5 +51,17 @@ public class JacksonNavigatorSpi implements NavigatorSpi {
       effect.perform(navigator, root);
     }
     return (T) root.get();
+  }
+
+  private static boolean isJacksonPresent() {
+    try {
+      Class.forName(
+          "com.fasterxml.jackson.databind.JsonNode",
+          false,
+          JacksonNavigatorSpi.class.getClassLoader());
+      return true;
+    } catch (ClassNotFoundException | LinkageError e) {
+      return false;
+    }
   }
 }
