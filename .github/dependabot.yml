@@ -5,6 +5,10 @@ updates:
   schedule:
     interval: daily
   target-branch: "3.x"
+  ignore:
+  # 2.43.0+ need JDK 21 to run; CI builds on JDK 17
+  - dependency-name: "com.google.errorprone:error_prone_core"
+    versions: [">= 2.43.0"]
 - package-ecosystem: github-actions
   directory: "/"
   schedule:

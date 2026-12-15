@@ -1,5 +1,5 @@
 [versions]
-errorprone = '2.53.0'
+errorprone = '2.42.0' # last release that runs on JDK 17; 2.43.0+ need JDK 21
 jackson = '2.23.0'
 jackson3 = '3.3.1'
 
