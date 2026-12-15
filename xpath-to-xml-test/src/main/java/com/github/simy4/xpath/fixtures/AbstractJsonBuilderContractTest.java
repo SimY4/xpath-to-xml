@@ -105,10 +105,12 @@ public abstract class AbstractJsonBuilderContractTest<J> {
 
   private Stream<Arguments> fixtures(String... names) {
     return Stream.of(names)
-        .flatMap(name ->
-            Stream.of(
-                arguments(new FixtureAccessor(name, fixtureType()), null),
-                arguments(new FixtureAccessor(name, fixtureType()), new SimpleNamespaceContext())));
+        .flatMap(
+            name ->
+                Stream.of(
+                    arguments(new FixtureAccessor(name, fixtureType()), null),
+                    arguments(
+                        new FixtureAccessor(name, fixtureType()), new SimpleNamespaceContext())));
   }
 
   @ParameterizedTest

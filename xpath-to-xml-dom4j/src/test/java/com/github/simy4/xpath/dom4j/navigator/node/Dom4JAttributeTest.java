@@ -59,9 +59,10 @@ class Dom4JAttributeTest {
 
   @Test
   void shouldThrowExceptionWhenAppendChild() {
-    assertThatThrownBy(() ->
-            node.appendChild(
-                new Dom4jElement(DocumentHelper.createElement(new org.dom4j.QName("attr")))))
+    assertThatThrownBy(
+            () ->
+                node.appendChild(
+                    new Dom4jElement(DocumentHelper.createElement(new org.dom4j.QName("attr")))))
         .isInstanceOf(XmlBuilderException.class);
   }
 

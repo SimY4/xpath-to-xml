@@ -39,9 +39,10 @@ class ParentAxisResolverTest extends AbstractAxisResolverTest {
   @SuppressWarnings("ReturnValueIgnored")
   void shouldThrowOnCreateNode() {
     // when
-    assertThatThrownBy(() ->
-            stream(axisResolver.resolveAxis(navigator, parentNode, true).spliterator(), false)
-                .collect(Collectors.toList()))
+    assertThatThrownBy(
+            () ->
+                stream(axisResolver.resolveAxis(navigator, parentNode, true).spliterator(), false)
+                    .collect(Collectors.toList()))
         .isInstanceOf(XmlBuilderException.class);
   }
 

@@ -137,8 +137,10 @@ class DomNavigatorTest {
   @Test
   void testCreateNsAttributeFailure() {
     when(root.createAttributeNS(anyString(), anyString())).thenThrow(DOMException.class);
-    assertThatThrownBy(() ->
-            navigator.createAttribute(new DomNode(xml), new QName("http://example.com/my", "attr")))
+    assertThatThrownBy(
+            () ->
+                navigator.createAttribute(
+                    new DomNode(xml), new QName("http://example.com/my", "attr")))
         .isInstanceOf(XmlBuilderException.class);
   }
 
@@ -166,8 +168,10 @@ class DomNavigatorTest {
   @Test
   void testCreateNsElementFailure() {
     when(root.createElementNS(anyString(), anyString())).thenThrow(DOMException.class);
-    assertThatThrownBy(() ->
-            navigator.createElement(new DomNode(xml), new QName("http://example.com/my", "elem")))
+    assertThatThrownBy(
+            () ->
+                navigator.createElement(
+                    new DomNode(xml), new QName("http://example.com/my", "elem")))
         .isInstanceOf(XmlBuilderException.class);
   }
 

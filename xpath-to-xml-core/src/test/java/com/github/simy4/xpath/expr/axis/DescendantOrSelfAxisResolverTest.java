@@ -147,9 +147,10 @@ class DescendantOrSelfAxisResolverTest extends AbstractAxisResolverTest {
     axisResolver = new DescendantOrSelfAxisResolver(new QName("*", "elem"), false);
 
     // when
-    assertThatThrownBy(() ->
-            stream(axisResolver.resolveAxis(navigator, parentNode, true).spliterator(), false)
-                .collect(Collectors.toList()))
+    assertThatThrownBy(
+            () ->
+                stream(axisResolver.resolveAxis(navigator, parentNode, true).spliterator(), false)
+                    .collect(Collectors.toList()))
         .isInstanceOf(XmlBuilderException.class);
   }
 
@@ -162,9 +163,10 @@ class DescendantOrSelfAxisResolverTest extends AbstractAxisResolverTest {
         new DescendantOrSelfAxisResolver(new QName("http://www.example.com/my", "*", "my"), false);
 
     // when
-    assertThatThrownBy(() ->
-            stream(axisResolver.resolveAxis(navigator, parentNode, true).spliterator(), false)
-                .collect(Collectors.toList()))
+    assertThatThrownBy(
+            () ->
+                stream(axisResolver.resolveAxis(navigator, parentNode, true).spliterator(), false)
+                    .collect(Collectors.toList()))
         .isInstanceOf(XmlBuilderException.class);
   }
 

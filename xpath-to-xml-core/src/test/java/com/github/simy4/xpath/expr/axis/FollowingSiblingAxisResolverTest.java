@@ -214,9 +214,10 @@ class FollowingSiblingAxisResolverTest extends AbstractAxisResolverTest {
     axisResolver = new FollowingSiblingAxisResolver(new QName("*", "attr"), true);
 
     // when
-    assertThatThrownBy(() ->
-            stream(axisResolver.resolveAxis(navigator, parentNode, true).spliterator(), false)
-                .collect(Collectors.toList()))
+    assertThatThrownBy(
+            () ->
+                stream(axisResolver.resolveAxis(navigator, parentNode, true).spliterator(), false)
+                    .collect(Collectors.toList()))
         .isInstanceOf(XmlBuilderException.class);
   }
 
@@ -231,9 +232,10 @@ class FollowingSiblingAxisResolverTest extends AbstractAxisResolverTest {
         new FollowingSiblingAxisResolver(new QName("http://www.example.com/my", "*", "my"), true);
 
     // when
-    assertThatThrownBy(() ->
-            stream(axisResolver.resolveAxis(navigator, parentNode, true).spliterator(), false)
-                .collect(Collectors.toList()))
+    assertThatThrownBy(
+            () ->
+                stream(axisResolver.resolveAxis(navigator, parentNode, true).spliterator(), false)
+                    .collect(Collectors.toList()))
         .isInstanceOf(XmlBuilderException.class);
   }
 
@@ -249,9 +251,10 @@ class FollowingSiblingAxisResolverTest extends AbstractAxisResolverTest {
         .appendNext(any(TestNode.class), any(TestNode.class));
 
     // when
-    assertThatThrownBy(() ->
-            stream(axisResolver.resolveAxis(navigator, parentNode, true).spliterator(), false)
-                .collect(Collectors.toList()))
+    assertThatThrownBy(
+            () ->
+                stream(axisResolver.resolveAxis(navigator, parentNode, true).spliterator(), false)
+                    .collect(Collectors.toList()))
         .isInstanceOf(XmlBuilderException.class);
   }
 
@@ -266,9 +269,10 @@ class FollowingSiblingAxisResolverTest extends AbstractAxisResolverTest {
         .thenThrow(XmlBuilderException.class);
 
     // when
-    assertThatThrownBy(() ->
-            stream(axisResolver.resolveAxis(navigator, parentNode, true).spliterator(), false)
-                .collect(Collectors.toList()))
+    assertThatThrownBy(
+            () ->
+                stream(axisResolver.resolveAxis(navigator, parentNode, true).spliterator(), false)
+                    .collect(Collectors.toList()))
         .isInstanceOf(XmlBuilderException.class);
   }
 

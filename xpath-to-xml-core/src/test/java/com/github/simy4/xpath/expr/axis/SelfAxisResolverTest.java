@@ -99,9 +99,10 @@ class SelfAxisResolverTest extends Assertions {
     axisResolver = new SelfAxisResolver(new QName("another-name"));
 
     // when
-    assertThatThrownBy(() ->
-            stream(axisResolver.resolveAxis(navigator, node, true).spliterator(), false)
-                .collect(Collectors.toList()))
+    assertThatThrownBy(
+            () ->
+                stream(axisResolver.resolveAxis(navigator, node, true).spliterator(), false)
+                    .collect(Collectors.toList()))
         .isInstanceOf(XmlBuilderException.class);
   }
 

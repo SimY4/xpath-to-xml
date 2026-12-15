@@ -133,10 +133,11 @@ public abstract class AbstractXmlBuilderContractTest<D> {
 
   private static Stream<Arguments> fixtures(String... names) {
     return Stream.of(names)
-        .flatMap(name ->
-            Stream.of(
-                arguments(new FixtureAccessor(name), null),
-                arguments(new FixtureAccessor(name), new SimpleNamespaceContext())));
+        .flatMap(
+            name ->
+                Stream.of(
+                    arguments(new FixtureAccessor(name), null),
+                    arguments(new FixtureAccessor(name), new SimpleNamespaceContext())));
   }
 
   @ParameterizedTest
@@ -566,13 +567,14 @@ public abstract class AbstractXmlBuilderContractTest<D> {
         .map(attributes::item)
         .filter(attr -> !XMLConstants.XMLNS_ATTRIBUTE_NS_URI.equals(attr.getNamespaceURI()))
         .sorted(Comparator.comparing(Node::getNodeName))
-        .forEach(attr ->
-            result
-                .append(' ')
-                .append(attr.getNodeName())
-                .append("=\"")
-                .append(escape(attr.getNodeValue()).replace("\"", "&quot;"))
-                .append('"'));
+        .forEach(
+            attr ->
+                result
+                    .append(' ')
+                    .append(attr.getNodeName())
+                    .append("=\"")
+                    .append(escape(attr.getNodeValue()).replace("\"", "&quot;"))
+                    .append('"'));
     return result.toString();
   }
 
