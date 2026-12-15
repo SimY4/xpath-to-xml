@@ -28,7 +28,7 @@ subprojects {
     }
 
     dependencies {
-        testImplementation platform(libs.junit.bom)
+        testImplementation platform(rootProject.libs.junit.bom)
 
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     }
