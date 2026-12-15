@@ -201,6 +201,7 @@ public final class GsonNode implements Node {
    * @param array array to search
    * @return index or {@code -1} if this node's value is not in the array
    */
+  @SuppressWarnings("ReferenceEquality") // equal values may be different items: match identity
   int indexIn(JsonArray array) {
     if (0 <= hint && hint < array.size() && array.get(hint) == value) {
       return hint;

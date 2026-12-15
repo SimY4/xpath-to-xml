@@ -64,14 +64,13 @@ class Dom4JDocumentTest {
 
   @Test
   void shouldThrowExceptionWhenAppendAttribute() {
-    assertThatThrownBy(
-            () ->
-                node.appendChild(
-                    new Dom4jAttribute(
-                        DocumentHelper.createAttribute(
-                            DocumentHelper.createElement(new org.dom4j.QName("attr")),
-                            new org.dom4j.QName("attr"),
-                            ""))))
+    assertThatThrownBy(() ->
+            node.appendChild(
+                new Dom4jAttribute(
+                    DocumentHelper.createAttribute(
+                        DocumentHelper.createElement(new org.dom4j.QName("attr")),
+                        new org.dom4j.QName("attr"),
+                        ""))))
         .isInstanceOf(XmlBuilderException.class);
   }
 
@@ -88,10 +87,9 @@ class Dom4JDocumentTest {
 
   @Test
   void shouldThrowExceptionWhenRootElementAlreadyExist() {
-    assertThatThrownBy(
-            () ->
-                node.appendChild(
-                    new Dom4jElement(DocumentHelper.createElement(new org.dom4j.QName("elem")))))
+    assertThatThrownBy(() ->
+            node.appendChild(
+                new Dom4jElement(DocumentHelper.createElement(new org.dom4j.QName("elem")))))
         .isInstanceOf(XmlBuilderException.class);
   }
 

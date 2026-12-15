@@ -65,333 +65,326 @@ class XPathParserTest {
 
   static Stream<Arguments> positiveSimple() {
     return namespaceContexts()
-        .flatMap(
-            namespaceContext ->
-                Stream.of(
-                    arguments(
-                        "./author",
-                        pathExpr(
-                            stepExpr(new SelfAxisResolver(ANY)),
-                            stepExpr(new ChildAxisResolver(new QName("author")))),
-                        namespaceContext),
-                    arguments(
-                        "author",
-                        pathExpr(stepExpr(new ChildAxisResolver(new QName("author")))),
-                        namespaceContext),
-                    arguments(
-                        "first.name",
-                        pathExpr(stepExpr(new ChildAxisResolver(new QName("first.name")))),
-                        namespaceContext),
-                    arguments(
-                        "/bookstore",
-                        pathExpr(
-                            new Root(), stepExpr(new ChildAxisResolver(new QName("bookstore")))),
-                        namespaceContext),
-                    arguments(
-                        "//author",
-                        pathExpr(
-                            new Root(),
-                            stepExpr(new DescendantOrSelfAxisResolver(ANY, true)),
-                            stepExpr(new ChildAxisResolver(new QName("author")))),
-                        namespaceContext),
-                    arguments(
-                        "book[/bookstore/@specialty=@style]",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("book")),
-                                new EqualsExpr(
-                                    pathExpr(
-                                        new Root(),
-                                        stepExpr(new ChildAxisResolver(new QName("bookstore"))),
-                                        stepExpr(
-                                            new AttributeAxisResolver(new QName("specialty")))),
-                                    pathExpr(
-                                        stepExpr(new AttributeAxisResolver(new QName("style"))))))),
-                        namespaceContext),
-                    arguments(
-                        "author/first-name",
-                        pathExpr(
-                            stepExpr(new ChildAxisResolver(new QName("author"))),
-                            stepExpr(new ChildAxisResolver(new QName("first-name")))),
-                        namespaceContext),
-                    arguments(
-                        "bookstore//title",
-                        pathExpr(
-                            stepExpr(new ChildAxisResolver(new QName("bookstore"))),
-                            stepExpr(new DescendantOrSelfAxisResolver(ANY, true)),
-                            stepExpr(new ChildAxisResolver(new QName("title")))),
-                        namespaceContext),
-                    arguments(
-                        "bookstore/*/title",
-                        pathExpr(
-                            stepExpr(new ChildAxisResolver(new QName("bookstore"))),
-                            stepExpr(new ChildAxisResolver(new QName("*"))),
-                            stepExpr(new ChildAxisResolver(new QName("title")))),
-                        namespaceContext),
-                    arguments(
-                        "bookstore//book/excerpt//emph",
-                        pathExpr(
-                            stepExpr(new ChildAxisResolver(new QName("bookstore"))),
-                            stepExpr(new DescendantOrSelfAxisResolver(ANY, true)),
-                            stepExpr(new ChildAxisResolver(new QName("book"))),
-                            stepExpr(new ChildAxisResolver(new QName("excerpt"))),
-                            stepExpr(new DescendantOrSelfAxisResolver(ANY, true)),
-                            stepExpr(new ChildAxisResolver(new QName("emph")))),
-                        namespaceContext),
-                    arguments(
-                        ".//title",
-                        pathExpr(
-                            stepExpr(new SelfAxisResolver(ANY)),
-                            stepExpr(new DescendantOrSelfAxisResolver(ANY, true)),
-                            stepExpr(new ChildAxisResolver(new QName("title")))),
-                        namespaceContext),
-                    arguments(
-                        "author/*",
-                        pathExpr(
-                            stepExpr(new ChildAxisResolver(new QName("author"))),
-                            stepExpr(new ChildAxisResolver(new QName("*")))),
-                        namespaceContext),
-                    arguments(
-                        "book/*/last-name",
-                        pathExpr(
-                            stepExpr(new ChildAxisResolver(new QName("book"))),
-                            stepExpr(new ChildAxisResolver(new QName("*"))),
-                            stepExpr(new ChildAxisResolver(new QName("last-name")))),
-                        namespaceContext),
-                    arguments(
-                        "*/*",
-                        pathExpr(
-                            stepExpr(new ChildAxisResolver(new QName("*"))),
-                            stepExpr(new ChildAxisResolver(new QName("*")))),
-                        namespaceContext),
-                    arguments(
-                        "*[@specialty]",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("*")),
+        .flatMap(namespaceContext ->
+            Stream.of(
+                arguments(
+                    "./author",
+                    pathExpr(
+                        stepExpr(new SelfAxisResolver(ANY)),
+                        stepExpr(new ChildAxisResolver(new QName("author")))),
+                    namespaceContext),
+                arguments(
+                    "author",
+                    pathExpr(stepExpr(new ChildAxisResolver(new QName("author")))),
+                    namespaceContext),
+                arguments(
+                    "first.name",
+                    pathExpr(stepExpr(new ChildAxisResolver(new QName("first.name")))),
+                    namespaceContext),
+                arguments(
+                    "/bookstore",
+                    pathExpr(new Root(), stepExpr(new ChildAxisResolver(new QName("bookstore")))),
+                    namespaceContext),
+                arguments(
+                    "//author",
+                    pathExpr(
+                        new Root(),
+                        stepExpr(new DescendantOrSelfAxisResolver(ANY, true)),
+                        stepExpr(new ChildAxisResolver(new QName("author")))),
+                    namespaceContext),
+                arguments(
+                    "book[/bookstore/@specialty=@style]",
+                    pathExpr(
+                        stepExpr(
+                            new ChildAxisResolver(new QName("book")),
+                            new EqualsExpr(
                                 pathExpr(
-                                    stepExpr(new AttributeAxisResolver(new QName("specialty")))))),
-                        namespaceContext),
-                    arguments(
-                        "@style",
-                        pathExpr(stepExpr(new AttributeAxisResolver(new QName("style")))),
-                        namespaceContext),
-                    arguments(
-                        "price/@exchange",
-                        pathExpr(
-                            stepExpr(new ChildAxisResolver(new QName("price"))),
-                            stepExpr(new AttributeAxisResolver(new QName("exchange")))),
-                        namespaceContext),
-                    arguments(
-                        "price/@exchange/total",
-                        pathExpr(
-                            stepExpr(new ChildAxisResolver(new QName("price"))),
-                            stepExpr(new AttributeAxisResolver(new QName("exchange"))),
-                            stepExpr(new ChildAxisResolver(new QName("total")))),
-                        namespaceContext),
-                    arguments(
-                        "book[@style]",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("book")),
-                                pathExpr(stepExpr(new AttributeAxisResolver(new QName("style")))))),
-                        namespaceContext),
-                    arguments(
-                        "book/@style",
-                        pathExpr(
-                            stepExpr(new ChildAxisResolver(new QName("book"))),
-                            stepExpr(new AttributeAxisResolver(new QName("style")))),
-                        namespaceContext),
-                    arguments(
-                        "@*",
-                        pathExpr(stepExpr(new AttributeAxisResolver(new QName("*")))),
-                        namespaceContext),
-                    arguments(
-                        "./first-name",
-                        pathExpr(
-                            stepExpr(new SelfAxisResolver(ANY)),
-                            stepExpr(new ChildAxisResolver(new QName("first-name")))),
-                        namespaceContext),
-                    arguments(
-                        "first-name",
-                        pathExpr(stepExpr(new ChildAxisResolver(new QName("first-name")))),
-                        namespaceContext),
-                    arguments(
-                        "author[1]",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("author")), new NumberExpr(1.0))),
-                        namespaceContext),
-                    arguments(
-                        "author[first-name][3]",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("author")),
-                                pathExpr(stepExpr(new ChildAxisResolver(new QName("first-name")))),
-                                new NumberExpr(3.0))),
-                        namespaceContext),
-                    arguments(
-                        "1 + 2 + 2 * 2 - -4",
-                        new SubtractionExpr(
-                            new AdditionExpr(
-                                new AdditionExpr(new NumberExpr(1.0), new NumberExpr(2.0)),
-                                new MultiplicationExpr(new NumberExpr(2.0), new NumberExpr(2.0))),
-                            new UnaryExpr(new NumberExpr(4.0))),
-                        namespaceContext),
-                    arguments(
-                        "(1 + 2) * (3 - 4)",
-                        new MultiplicationExpr(
+                                    new Root(),
+                                    stepExpr(new ChildAxisResolver(new QName("bookstore"))),
+                                    stepExpr(new AttributeAxisResolver(new QName("specialty")))),
+                                pathExpr(
+                                    stepExpr(new AttributeAxisResolver(new QName("style"))))))),
+                    namespaceContext),
+                arguments(
+                    "author/first-name",
+                    pathExpr(
+                        stepExpr(new ChildAxisResolver(new QName("author"))),
+                        stepExpr(new ChildAxisResolver(new QName("first-name")))),
+                    namespaceContext),
+                arguments(
+                    "bookstore//title",
+                    pathExpr(
+                        stepExpr(new ChildAxisResolver(new QName("bookstore"))),
+                        stepExpr(new DescendantOrSelfAxisResolver(ANY, true)),
+                        stepExpr(new ChildAxisResolver(new QName("title")))),
+                    namespaceContext),
+                arguments(
+                    "bookstore/*/title",
+                    pathExpr(
+                        stepExpr(new ChildAxisResolver(new QName("bookstore"))),
+                        stepExpr(new ChildAxisResolver(new QName("*"))),
+                        stepExpr(new ChildAxisResolver(new QName("title")))),
+                    namespaceContext),
+                arguments(
+                    "bookstore//book/excerpt//emph",
+                    pathExpr(
+                        stepExpr(new ChildAxisResolver(new QName("bookstore"))),
+                        stepExpr(new DescendantOrSelfAxisResolver(ANY, true)),
+                        stepExpr(new ChildAxisResolver(new QName("book"))),
+                        stepExpr(new ChildAxisResolver(new QName("excerpt"))),
+                        stepExpr(new DescendantOrSelfAxisResolver(ANY, true)),
+                        stepExpr(new ChildAxisResolver(new QName("emph")))),
+                    namespaceContext),
+                arguments(
+                    ".//title",
+                    pathExpr(
+                        stepExpr(new SelfAxisResolver(ANY)),
+                        stepExpr(new DescendantOrSelfAxisResolver(ANY, true)),
+                        stepExpr(new ChildAxisResolver(new QName("title")))),
+                    namespaceContext),
+                arguments(
+                    "author/*",
+                    pathExpr(
+                        stepExpr(new ChildAxisResolver(new QName("author"))),
+                        stepExpr(new ChildAxisResolver(new QName("*")))),
+                    namespaceContext),
+                arguments(
+                    "book/*/last-name",
+                    pathExpr(
+                        stepExpr(new ChildAxisResolver(new QName("book"))),
+                        stepExpr(new ChildAxisResolver(new QName("*"))),
+                        stepExpr(new ChildAxisResolver(new QName("last-name")))),
+                    namespaceContext),
+                arguments(
+                    "*/*",
+                    pathExpr(
+                        stepExpr(new ChildAxisResolver(new QName("*"))),
+                        stepExpr(new ChildAxisResolver(new QName("*")))),
+                    namespaceContext),
+                arguments(
+                    "*[@specialty]",
+                    pathExpr(
+                        stepExpr(
+                            new ChildAxisResolver(new QName("*")),
+                            pathExpr(stepExpr(new AttributeAxisResolver(new QName("specialty")))))),
+                    namespaceContext),
+                arguments(
+                    "@style",
+                    pathExpr(stepExpr(new AttributeAxisResolver(new QName("style")))),
+                    namespaceContext),
+                arguments(
+                    "price/@exchange",
+                    pathExpr(
+                        stepExpr(new ChildAxisResolver(new QName("price"))),
+                        stepExpr(new AttributeAxisResolver(new QName("exchange")))),
+                    namespaceContext),
+                arguments(
+                    "price/@exchange/total",
+                    pathExpr(
+                        stepExpr(new ChildAxisResolver(new QName("price"))),
+                        stepExpr(new AttributeAxisResolver(new QName("exchange"))),
+                        stepExpr(new ChildAxisResolver(new QName("total")))),
+                    namespaceContext),
+                arguments(
+                    "book[@style]",
+                    pathExpr(
+                        stepExpr(
+                            new ChildAxisResolver(new QName("book")),
+                            pathExpr(stepExpr(new AttributeAxisResolver(new QName("style")))))),
+                    namespaceContext),
+                arguments(
+                    "book/@style",
+                    pathExpr(
+                        stepExpr(new ChildAxisResolver(new QName("book"))),
+                        stepExpr(new AttributeAxisResolver(new QName("style")))),
+                    namespaceContext),
+                arguments(
+                    "@*",
+                    pathExpr(stepExpr(new AttributeAxisResolver(new QName("*")))),
+                    namespaceContext),
+                arguments(
+                    "./first-name",
+                    pathExpr(
+                        stepExpr(new SelfAxisResolver(ANY)),
+                        stepExpr(new ChildAxisResolver(new QName("first-name")))),
+                    namespaceContext),
+                arguments(
+                    "first-name",
+                    pathExpr(stepExpr(new ChildAxisResolver(new QName("first-name")))),
+                    namespaceContext),
+                arguments(
+                    "author[1]",
+                    pathExpr(
+                        stepExpr(new ChildAxisResolver(new QName("author")), new NumberExpr(1.0))),
+                    namespaceContext),
+                arguments(
+                    "author[first-name][3]",
+                    pathExpr(
+                        stepExpr(
+                            new ChildAxisResolver(new QName("author")),
+                            pathExpr(stepExpr(new ChildAxisResolver(new QName("first-name")))),
+                            new NumberExpr(3.0))),
+                    namespaceContext),
+                arguments(
+                    "1 + 2 + 2 * 2 - -4",
+                    new SubtractionExpr(
+                        new AdditionExpr(
                             new AdditionExpr(new NumberExpr(1.0), new NumberExpr(2.0)),
-                            new SubtractionExpr(new NumberExpr(3.0), new NumberExpr(4.0))),
-                        namespaceContext),
-                    arguments(
-                        "8 div 2 mod 3 * 4",
-                        new MultiplicationExpr(
-                            new ModExpr(
-                                new DivisionExpr(new NumberExpr(8.0), new NumberExpr(2.0)),
-                                new NumberExpr(3.0)),
-                            new NumberExpr(4.0)),
-                        namespaceContext),
-                    arguments(
-                        "1 + 6 div 2 = -(2 - 6)",
-                        new EqualsExpr(
-                            new AdditionExpr(
-                                new NumberExpr(1.0),
-                                new DivisionExpr(new NumberExpr(6.0), new NumberExpr(2.0))),
-                            new UnaryExpr(
-                                new SubtractionExpr(new NumberExpr(2.0), new NumberExpr(6.0)))),
-                        namespaceContext),
-                    arguments(
-                        "div div mod",
-                        new DivisionExpr(
-                            pathExpr(stepExpr(new ChildAxisResolver(new QName("div")))),
-                            pathExpr(stepExpr(new ChildAxisResolver(new QName("mod"))))),
-                        namespaceContext),
-                    arguments(
-                        "a/div * b/mod",
-                        new MultiplicationExpr(
+                            new MultiplicationExpr(new NumberExpr(2.0), new NumberExpr(2.0))),
+                        new UnaryExpr(new NumberExpr(4.0))),
+                    namespaceContext),
+                arguments(
+                    "(1 + 2) * (3 - 4)",
+                    new MultiplicationExpr(
+                        new AdditionExpr(new NumberExpr(1.0), new NumberExpr(2.0)),
+                        new SubtractionExpr(new NumberExpr(3.0), new NumberExpr(4.0))),
+                    namespaceContext),
+                arguments(
+                    "8 div 2 mod 3 * 4",
+                    new MultiplicationExpr(
+                        new ModExpr(
+                            new DivisionExpr(new NumberExpr(8.0), new NumberExpr(2.0)),
+                            new NumberExpr(3.0)),
+                        new NumberExpr(4.0)),
+                    namespaceContext),
+                arguments(
+                    "1 + 6 div 2 = -(2 - 6)",
+                    new EqualsExpr(
+                        new AdditionExpr(
+                            new NumberExpr(1.0),
+                            new DivisionExpr(new NumberExpr(6.0), new NumberExpr(2.0))),
+                        new UnaryExpr(
+                            new SubtractionExpr(new NumberExpr(2.0), new NumberExpr(6.0)))),
+                    namespaceContext),
+                arguments(
+                    "div div mod",
+                    new DivisionExpr(
+                        pathExpr(stepExpr(new ChildAxisResolver(new QName("div")))),
+                        pathExpr(stepExpr(new ChildAxisResolver(new QName("mod"))))),
+                    namespaceContext),
+                arguments(
+                    "a/div * b/mod",
+                    new MultiplicationExpr(
+                        pathExpr(
+                            stepExpr(new ChildAxisResolver(new QName("a"))),
+                            stepExpr(new ChildAxisResolver(new QName("div")))),
+                        pathExpr(
+                            stepExpr(new ChildAxisResolver(new QName("b"))),
+                            stepExpr(new ChildAxisResolver(new QName("mod"))))),
+                    namespaceContext),
+                arguments(
+                    "book[excerpt]",
+                    pathExpr(
+                        stepExpr(
+                            new ChildAxisResolver(new QName("book")),
+                            pathExpr(stepExpr(new ChildAxisResolver(new QName("excerpt")))))),
+                    namespaceContext),
+                arguments(
+                    "book[excerpt]/title",
+                    pathExpr(
+                        stepExpr(
+                            new ChildAxisResolver(new QName("book")),
+                            pathExpr(stepExpr(new ChildAxisResolver(new QName("excerpt"))))),
+                        stepExpr(new ChildAxisResolver(new QName("title")))),
+                    namespaceContext),
+                arguments(
+                    "book[excerpt]/author[degree]",
+                    pathExpr(
+                        stepExpr(
+                            new ChildAxisResolver(new QName("book")),
+                            pathExpr(stepExpr(new ChildAxisResolver(new QName("excerpt"))))),
+                        stepExpr(
+                            new ChildAxisResolver(new QName("author")),
+                            pathExpr(stepExpr(new ChildAxisResolver(new QName("degree")))))),
+                    namespaceContext),
+                arguments(
+                    "book[author/degree]",
+                    pathExpr(
+                        stepExpr(
+                            new ChildAxisResolver(new QName("book")),
                             pathExpr(
-                                stepExpr(new ChildAxisResolver(new QName("a"))),
-                                stepExpr(new ChildAxisResolver(new QName("div")))),
-                            pathExpr(
-                                stepExpr(new ChildAxisResolver(new QName("b"))),
-                                stepExpr(new ChildAxisResolver(new QName("mod"))))),
-                        namespaceContext),
-                    arguments(
-                        "book[excerpt]",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("book")),
-                                pathExpr(stepExpr(new ChildAxisResolver(new QName("excerpt")))))),
-                        namespaceContext),
-                    arguments(
-                        "book[excerpt]/title",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("book")),
-                                pathExpr(stepExpr(new ChildAxisResolver(new QName("excerpt"))))),
-                            stepExpr(new ChildAxisResolver(new QName("title")))),
-                        namespaceContext),
-                    arguments(
-                        "book[excerpt]/author[degree]",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("book")),
-                                pathExpr(stepExpr(new ChildAxisResolver(new QName("excerpt"))))),
-                            stepExpr(
-                                new ChildAxisResolver(new QName("author")),
-                                pathExpr(stepExpr(new ChildAxisResolver(new QName("degree")))))),
-                        namespaceContext),
-                    arguments(
-                        "book[author/degree]",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("book")),
+                                stepExpr(new ChildAxisResolver(new QName("author"))),
+                                stepExpr(new ChildAxisResolver(new QName("degree")))))),
+                    namespaceContext),
+                arguments(
+                    "book[degree][award]",
+                    pathExpr(
+                        stepExpr(
+                            new ChildAxisResolver(new QName("book")),
+                            pathExpr(stepExpr(new ChildAxisResolver(new QName("degree")))),
+                            pathExpr(stepExpr(new ChildAxisResolver(new QName("award")))))),
+                    namespaceContext),
+                arguments(
+                    "author[last-name = \"Bob\"]",
+                    pathExpr(
+                        stepExpr(
+                            new ChildAxisResolver(new QName("author")),
+                            new EqualsExpr(
+                                pathExpr(stepExpr(new ChildAxisResolver(new QName("last-name")))),
+                                new LiteralExpr("Bob")))),
+                    namespaceContext),
+                arguments(
+                    "degree[@from != \"Harvard\"]",
+                    pathExpr(
+                        stepExpr(
+                            new ChildAxisResolver(new QName("degree")),
+                            new NotEqualsExpr(
+                                pathExpr(stepExpr(new AttributeAxisResolver(new QName("from")))),
+                                new LiteralExpr("Harvard")))),
+                    namespaceContext),
+                arguments(
+                    "author[. = \"Matthew Bob\"]",
+                    pathExpr(
+                        stepExpr(
+                            new ChildAxisResolver(new QName("author")),
+                            new EqualsExpr(
+                                pathExpr(stepExpr(new SelfAxisResolver(ANY))),
+                                new LiteralExpr("Matthew Bob")))),
+                    namespaceContext),
+                arguments(
+                    "author[last-name[1] = \"Bob\"]",
+                    pathExpr(
+                        stepExpr(
+                            new ChildAxisResolver(new QName("author")),
+                            new EqualsExpr(
                                 pathExpr(
-                                    stepExpr(new ChildAxisResolver(new QName("author"))),
-                                    stepExpr(new ChildAxisResolver(new QName("degree")))))),
-                        namespaceContext),
-                    arguments(
-                        "book[degree][award]",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("book")),
-                                pathExpr(stepExpr(new ChildAxisResolver(new QName("degree")))),
-                                pathExpr(stepExpr(new ChildAxisResolver(new QName("award")))))),
-                        namespaceContext),
-                    arguments(
-                        "author[last-name = \"Bob\"]",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("author")),
-                                new EqualsExpr(
-                                    pathExpr(
-                                        stepExpr(new ChildAxisResolver(new QName("last-name")))),
-                                    new LiteralExpr("Bob")))),
-                        namespaceContext),
-                    arguments(
-                        "degree[@from != \"Harvard\"]",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("degree")),
-                                new NotEqualsExpr(
-                                    pathExpr(
-                                        stepExpr(new AttributeAxisResolver(new QName("from")))),
-                                    new LiteralExpr("Harvard")))),
-                        namespaceContext),
-                    arguments(
-                        "author[. = \"Matthew Bob\"]",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("author")),
-                                new EqualsExpr(
-                                    pathExpr(stepExpr(new SelfAxisResolver(ANY))),
-                                    new LiteralExpr("Matthew Bob")))),
-                        namespaceContext),
-                    arguments(
-                        "author[last-name[1] = \"Bob\"]",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("author")),
-                                new EqualsExpr(
-                                    pathExpr(
-                                        stepExpr(
-                                            new ChildAxisResolver(new QName("last-name")),
-                                            new NumberExpr(1.0))),
-                                    new LiteralExpr("Bob")))),
-                        namespaceContext),
-                    arguments(
-                        "author[* = \"Bob\"]",
-                        pathExpr(
-                            stepExpr(
-                                new ChildAxisResolver(new QName("author")),
-                                new EqualsExpr(
-                                    pathExpr(stepExpr(new ChildAxisResolver(new QName("*")))),
-                                    new LiteralExpr("Bob")))),
-                        namespaceContext),
-                    arguments(
-                        "ancestor::book[1]",
-                        pathExpr(
-                            stepExpr(
-                                new AncestorOrSelfAxisResolver(new QName("book"), false),
-                                new NumberExpr(1.0))),
-                        namespaceContext),
-                    arguments(
-                        "ancestor::book[author][1]",
-                        pathExpr(
-                            stepExpr(
-                                new AncestorOrSelfAxisResolver(new QName("book"), false),
-                                pathExpr(stepExpr(new ChildAxisResolver(new QName("author")))),
-                                new NumberExpr(1.0))),
-                        namespaceContext),
-                    arguments(
-                        "ancestor::author[parent::book][1]",
-                        pathExpr(
-                            stepExpr(
-                                new AncestorOrSelfAxisResolver(new QName("author"), false),
-                                pathExpr(stepExpr(new ParentAxisResolver(new QName("book")))),
-                                new NumberExpr(1.0))),
-                        namespaceContext)));
+                                    stepExpr(
+                                        new ChildAxisResolver(new QName("last-name")),
+                                        new NumberExpr(1.0))),
+                                new LiteralExpr("Bob")))),
+                    namespaceContext),
+                arguments(
+                    "author[* = \"Bob\"]",
+                    pathExpr(
+                        stepExpr(
+                            new ChildAxisResolver(new QName("author")),
+                            new EqualsExpr(
+                                pathExpr(stepExpr(new ChildAxisResolver(new QName("*")))),
+                                new LiteralExpr("Bob")))),
+                    namespaceContext),
+                arguments(
+                    "ancestor::book[1]",
+                    pathExpr(
+                        stepExpr(
+                            new AncestorOrSelfAxisResolver(new QName("book"), false),
+                            new NumberExpr(1.0))),
+                    namespaceContext),
+                arguments(
+                    "ancestor::book[author][1]",
+                    pathExpr(
+                        stepExpr(
+                            new AncestorOrSelfAxisResolver(new QName("book"), false),
+                            pathExpr(stepExpr(new ChildAxisResolver(new QName("author")))),
+                            new NumberExpr(1.0))),
+                    namespaceContext),
+                arguments(
+                    "ancestor::author[parent::book][1]",
+                    pathExpr(
+                        stepExpr(
+                            new AncestorOrSelfAxisResolver(new QName("author"), false),
+                            pathExpr(stepExpr(new ParentAxisResolver(new QName("book")))),
+                            new NumberExpr(1.0))),
+                    namespaceContext)));
   }
 
   static Stream<Arguments> positivePrefixedNoContext() {
@@ -423,24 +416,23 @@ class XPathParserTest {
 
   static Stream<Arguments> negative() {
     return namespaceContexts()
-        .flatMap(
-            namespaceContext ->
-                Stream.of(
-                    arguments("", namespaceContext),
-                    arguments("...", namespaceContext),
-                    arguments("//", namespaceContext),
-                    arguments("///", namespaceContext),
-                    arguments("my:book:com", namespaceContext),
-                    arguments("bo@k", namespaceContext),
-                    arguments("book[]", namespaceContext),
-                    arguments("book[]]", namespaceContext),
-                    arguments("book[[]", namespaceContext),
-                    arguments("book[@style='value\"]", namespaceContext),
-                    arguments("(1 + 2", namespaceContext),
-                    arguments("1 + 2)", namespaceContext),
-                    arguments("()", namespaceContext),
-                    arguments("1 div", namespaceContext),
-                    arguments("1 mod", namespaceContext)));
+        .flatMap(namespaceContext ->
+            Stream.of(
+                arguments("", namespaceContext),
+                arguments("...", namespaceContext),
+                arguments("//", namespaceContext),
+                arguments("///", namespaceContext),
+                arguments("my:book:com", namespaceContext),
+                arguments("bo@k", namespaceContext),
+                arguments("book[]", namespaceContext),
+                arguments("book[]]", namespaceContext),
+                arguments("book[[]", namespaceContext),
+                arguments("book[@style='value\"]", namespaceContext),
+                arguments("(1 + 2", namespaceContext),
+                arguments("1 + 2)", namespaceContext),
+                arguments("()", namespaceContext),
+                arguments("1 div", namespaceContext),
+                arguments("1 mod", namespaceContext)));
   }
 
   @ParameterizedTest(name = "Given simple XPath {0} should parse it into {1} using context {2}")

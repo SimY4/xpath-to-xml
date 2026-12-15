@@ -39,6 +39,7 @@ public final class Dom4jElement extends AbstractDom4jNode<Element> {
   }
 
   @Override
+  @SuppressWarnings("ReferenceEquality") // the very root element, not an equal one
   public Dom4jNode getParent() {
     final var node = getNode();
     final var parent = node.getParent();

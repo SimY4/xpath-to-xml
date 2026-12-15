@@ -123,6 +123,7 @@ public final class Dom4jNavigator implements Navigator<Dom4jNode> {
   }
 
   @Override
+  @SuppressWarnings("ReferenceEquality") // the very root element, not an equal one
   public void remove(Dom4jNode node) {
     final var wrappedNode = node.getNode();
     final var parent = wrappedNode.getParent();

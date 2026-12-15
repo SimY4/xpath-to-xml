@@ -84,11 +84,10 @@ public class DescendantOrSelfAxisResolver extends AbstractAxisResolver {
 
     @Override
     public boolean hasNext() {
-      boolean currentHasNext;
-      while (!(currentHasNext = current.hasNext()) && !stack.isEmpty()) {
+      while (!current.hasNext() && !stack.isEmpty()) {
         current = stack.poll().iterator();
       }
-      return currentHasNext;
+      return current.hasNext();
     }
 
     @Override

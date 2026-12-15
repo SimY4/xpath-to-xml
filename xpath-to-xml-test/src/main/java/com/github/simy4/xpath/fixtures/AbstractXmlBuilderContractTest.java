@@ -133,11 +133,10 @@ public abstract class AbstractXmlBuilderContractTest<D> {
 
   private static Stream<Arguments> fixtures(String... names) {
     return Stream.of(names)
-        .flatMap(
-            name ->
-                Stream.of(
-                    arguments(new FixtureAccessor(name), null),
-                    arguments(new FixtureAccessor(name), new SimpleNamespaceContext())));
+        .flatMap(name ->
+            Stream.of(
+                arguments(new FixtureAccessor(name), null),
+                arguments(new FixtureAccessor(name), new SimpleNamespaceContext())));
   }
 
   @ParameterizedTest
@@ -521,7 +520,7 @@ public abstract class AbstractXmlBuilderContractTest<D> {
   private static void canonical(Node node, int depth, StringBuilder out) {
     out.append("  ".repeat(depth));
     switch (node.getNodeType()) {
-      case Node.ELEMENT_NODE:
+      case Node.ELEMENT_NODE -> {
         var children = children(node);
         out.append('<').append(node.getNodeName()).append(attributes((Element) node));
         if (children.isEmpty()) {
@@ -539,19 +538,14 @@ public abstract class AbstractXmlBuilderContractTest<D> {
           }
           out.append("  ".repeat(depth)).append("</").append(node.getNodeName()).append(">\n");
         }
-        break;
-      case Node.TEXT_NODE:
-        out.append(escape(node.getNodeValue())).append('\n');
-        break;
-      case Node.COMMENT_NODE:
-        out.append("<!--").append(node.getNodeValue()).append("-->\n");
-        break;
-      case Node.PROCESSING_INSTRUCTION_NODE:
+      }
+      case Node.TEXT_NODE -> out.append(escape(node.getNodeValue())).append('\n');
+      case Node.COMMENT_NODE -> out.append("<!--").append(node.getNodeValue()).append("-->\n");
+      case Node.PROCESSING_INSTRUCTION_NODE -> {
         out.append("<?").append(node.getNodeName()).append(' ');
         out.append(node.getNodeValue()).append("?>\n");
-        break;
-      default:
-        throw new IllegalArgumentException("Unexpected node " + node);
+      }
+      default -> throw new IllegalArgumentException("Unexpected node " + node);
     }
   }
 
@@ -572,14 +566,13 @@ public abstract class AbstractXmlBuilderContractTest<D> {
         .map(attributes::item)
         .filter(attr -> !XMLConstants.XMLNS_ATTRIBUTE_NS_URI.equals(attr.getNamespaceURI()))
         .sorted(Comparator.comparing(Node::getNodeName))
-        .forEach(
-            attr ->
-                result
-                    .append(' ')
-                    .append(attr.getNodeName())
-                    .append("=\"")
-                    .append(escape(attr.getNodeValue()).replace("\"", "&quot;"))
-                    .append('"'));
+        .forEach(attr ->
+            result
+                .append(' ')
+                .append(attr.getNodeName())
+                .append("=\"")
+                .append(escape(attr.getNodeValue()).replace("\"", "&quot;"))
+                .append('"'));
     return result.toString();
   }
 

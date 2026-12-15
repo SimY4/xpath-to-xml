@@ -149,7 +149,10 @@ public abstract class NodeSetView<N extends Node> implements IterableNodeView<N>
 
       @Override
       public boolean hasNext() {
-        return hasNext || !(exhausted = true);
+        if (!hasNext) {
+          exhausted = true;
+        }
+        return hasNext;
       }
 
       @Override
@@ -250,7 +253,10 @@ public abstract class NodeSetView<N extends Node> implements IterableNodeView<N>
 
       @Override
       public boolean hasNext() {
-        return hasNext || !(exhausted = true);
+        if (!hasNext) {
+          exhausted = true;
+        }
+        return hasNext;
       }
 
       @Override
@@ -273,11 +279,10 @@ public abstract class NodeSetView<N extends Node> implements IterableNodeView<N>
       }
 
       private boolean tryAdvance() {
-        boolean currentHasNext;
-        while (!(currentHasNext = current.hasNext()) && nodeSetIterator.hasNext()) {
+        while (!current.hasNext() && nodeSetIterator.hasNext()) {
           current = fmap.apply(nodeSetIterator.next()).iterator();
         }
-        return currentHasNext;
+        return current.hasNext();
       }
     }
   }
@@ -294,6 +299,6 @@ public abstract class NodeSetView<N extends Node> implements IterableNodeView<N>
       return next(position++);
     }
 
-    protected abstract T next(int position);
+    abstract T next(int position);
   }
 }

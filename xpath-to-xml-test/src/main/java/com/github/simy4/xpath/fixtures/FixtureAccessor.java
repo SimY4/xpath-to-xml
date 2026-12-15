@@ -21,7 +21,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
-import java.util.Scanner;
 
 /** XmlBuilder unified fixture accessor. */
 public final class FixtureAccessor {
@@ -99,7 +98,7 @@ public final class FixtureAccessor {
       if (null == xmlStream) {
         throw new IllegalArgumentException("Fixture document not found: " + resource);
       }
-      return new Scanner(xmlStream, StandardCharsets.UTF_8).useDelimiter("\\A").next();
+      return new String(xmlStream.readAllBytes(), StandardCharsets.UTF_8);
     } catch (IOException ioe) {
       throw new UncheckedIOException("Unable to fetch XML document " + resource, ioe);
     }

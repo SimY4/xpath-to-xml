@@ -41,20 +41,20 @@ class XmlBuilderTest extends AbstractJsonBuilderContractTest<Object> {
 
   @Override
   protected String render(Object json) {
-    if (json instanceof JSONObject) {
-      return ((JSONObject) json).toString(2);
-    } else if (json instanceof JSONArray) {
-      return ((JSONArray) json).toString(2);
+    if (json instanceof JSONObject object) {
+      return object.toString(2);
+    } else if (json instanceof JSONArray array) {
+      return array.toString(2);
     }
     return String.valueOf(json);
   }
 
   @Override
   protected boolean jsonEquals(Object actual, Object expected) {
-    if (actual instanceof JSONObject) {
-      return ((JSONObject) actual).similar(expected);
-    } else if (actual instanceof JSONArray) {
-      return ((JSONArray) actual).similar(expected);
+    if (actual instanceof JSONObject object) {
+      return object.similar(expected);
+    } else if (actual instanceof JSONArray array) {
+      return array.similar(expected);
     }
     return Objects.equals(actual, expected);
   }

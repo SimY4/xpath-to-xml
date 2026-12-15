@@ -71,11 +71,10 @@ class LessThanOrEqualsExprTest extends AbstractOperationExprTest {
   static Stream<Arguments> lessThan() {
     // node-sets are compared to booleans as booleans
     return lesser()
-        .flatMap(
-            l ->
-                greater()
-                    .filter(g -> !(l instanceof BooleanView && g instanceof IterableNodeView))
-                    .map(g -> arguments(l, g)));
+        .flatMap(l ->
+            greater()
+                .filter(g -> !(l instanceof BooleanView && g instanceof IterableNodeView))
+                .map(g -> arguments(l, g)));
   }
 
   static Stream<Arguments> equals() {

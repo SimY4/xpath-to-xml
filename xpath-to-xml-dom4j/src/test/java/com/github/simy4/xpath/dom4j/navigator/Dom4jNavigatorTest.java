@@ -155,10 +155,9 @@ class Dom4jNavigatorTest {
 
   @Test
   void testPrependNoParent() {
-    assertThatThrownBy(
-            () ->
-                navigator.appendPrev(
-                    new Dom4jElement(DocumentHelper.createElement("elem")), new Dom4jElement(xml)))
+    assertThatThrownBy(() ->
+            navigator.appendPrev(
+                new Dom4jElement(DocumentHelper.createElement("elem")), new Dom4jElement(xml)))
         .isInstanceOf(XmlBuilderException.class);
   }
 
@@ -190,10 +189,9 @@ class Dom4jNavigatorTest {
 
   @Test
   void testAppendNoParent() {
-    assertThatThrownBy(
-            () ->
-                navigator.appendNext(
-                    new Dom4jElement(DocumentHelper.createElement("elem")), new Dom4jElement(xml)))
+    assertThatThrownBy(() ->
+            navigator.appendNext(
+                new Dom4jElement(DocumentHelper.createElement("elem")), new Dom4jElement(xml)))
         .isInstanceOf(XmlBuilderException.class);
   }
 

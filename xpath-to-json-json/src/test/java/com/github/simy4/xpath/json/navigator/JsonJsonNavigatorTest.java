@@ -39,8 +39,8 @@ class JsonJsonNavigatorTest {
   private static void assertSimilar(Object actual, String expected) {
     var expectedJson = json(expected);
     var similar =
-        actual instanceof JSONObject
-            ? ((JSONObject) actual).similar(expectedJson)
+        actual instanceof JSONObject object
+            ? object.similar(expectedJson)
             : ((JSONArray) actual).similar(expectedJson);
     assertThat(similar).as("%s is similar to %s", actual, expected).isTrue();
   }
